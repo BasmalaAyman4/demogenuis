@@ -1,0 +1,48 @@
+.variants { display: grid; gap: 13px; }
+.group { min-width: 0; padding: 0; margin: 0; border: 0; }
+.group legend, .variants .field { font-weight: 650; }
+.group legend { margin-bottom: 7px; }
+.group legend span { font-weight: 400; opacity: .75; }
+.variants .field { display: grid; gap: 6px; max-width: 250px; }
+.choices { display: flex; flex-wrap: wrap; align-items: stretch; gap: 5px; }
+.variants .choice { min-width: 35px; min-height: 33px; padding: 4px 8px; border-radius: 5px; }
+.variants .choice[aria-pressed="true"] { border-color: var(--store-accent); box-shadow: 0 0 0 1px var(--store-accent); }
+.variants :is([data-variant-layout="circles"], [data-variant-layout="squares"], [data-variant-layout="fabric-swatches"], [data-variant-layout="swatch-with-check"]) .choice { width: 35px; padding: 2px; background: transparent; }
+.variants :is([data-variant-layout="circles"], [data-variant-layout="swatch-with-check"]) :is(.choice, .swatch),
+.variants [data-variant-layout="circle-buttons"] .choice { border-radius: 50%; }
+.variants [data-variant-layout="pill-buttons"] .choice { border-radius: 99px; padding-inline: 12px; }
+.swatch { width: 27px; height: 27px; border-radius: 3px; display: grid; place-items: center; background: var(--swatch); box-shadow: inset 0 0 0 1px #0002; }
+.swatch svg { background: #202026; color: white; border-radius: 50%; padding: 2px; }
+[data-variant-layout="fabric-swatches"] .swatch { background-image: repeating-linear-gradient(0deg, #fff2 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, #0002 0 1px, transparent 1px 3px); }
+.variants :is([data-variant-layout="product-images"], [data-variant-layout="image-sizes"]) .choice { display: grid; justify-items: center; padding: 3px; min-width: 49px; font-size: 11px; }
+.thumbnail { display: grid; place-items: center; width: 44px; aspect-ratio: 1; border-radius: 4px; background: #eee8f3; overflow: hidden; }
+.thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+.variants [data-variant-layout="size-cards"] .choice { min-width: 52px; min-height: 44px; border-radius: 8px; font-weight: 650; }
+[data-variant-layout="segmented"] .choices { gap: 0; }
+.variants [data-variant-layout="segmented"] .choice { border-radius: 0; margin-inline-end: -1px; }
+.variants [data-variant-layout="segmented"] .choice:first-child { border-start-start-radius: 5px; border-end-start-radius: 5px; }
+.variants [data-variant-layout="segmented"] .choice:last-child { border-start-end-radius: 5px; border-end-end-radius: 5px; }
+.variants [data-variant-layout="segmented"] .choice[aria-pressed="true"] { position: relative; }
+.radio { display: flex; align-items: center; gap: 6px; }
+.radio input { accent-color: var(--store-accent); }
+[data-variant-layout="radio-list"] .choices { flex-direction: column; }
+[data-unavailable="crossed-out"] :is(.choice:disabled, .radio:has(input:disabled)) { position: relative; text-decoration: line-through; }
+[data-unavailable="crossed-out"] .choice:disabled :is(.swatch, .thumbnail) { position: relative; }
+[data-unavailable="crossed-out"] .choice:disabled :is(.swatch, .thumbnail)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to bottom right, transparent calc(50% - 1px), currentColor 50%, transparent calc(50% + 1px));
+  pointer-events: none;
+}
+.guide summary { cursor: pointer; font-weight: 650; }
+.charts { display: grid; gap: 8px; margin-top: 8px; }
+.charts img { max-width: 100%; height: auto; }
+.measurements { margin-top: 8px; width: 100%; border-collapse: collapse; text-align: start; }
+.measurements caption { text-align: start; margin-bottom: 4px; opacity: .75; }
+.measurements :is(th, td) { padding: 4px; border-bottom: 1px solid #e4dce9; text-align: start; }
+.variants .dialog { max-width: min(480px, 92vw); width: 100%; padding: 16px; border: 1px solid #e8e1ef; border-radius: 10px; color: #251b32; }
+.dialog::backdrop { background: #251b326e; }
+.dialog header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.variants .dialog[data-presentation="drawer"] { inset-block: 0; inset-inline: auto 0; margin: 0; max-height: 100dvh; height: 100dvh; border-radius: 0; }

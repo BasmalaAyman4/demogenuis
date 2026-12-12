@@ -9,6 +9,7 @@ import Image from 'next/image';
 
 interface SearchInputProps {
     endpoint: string;
+    initialQuery?: string;
     placeholder?: string;
     debounceMs?: number;
     minChars?: number;
@@ -107,6 +108,7 @@ ResultItem.displayName = 'ResultItem';
 
 export const SearchInput = memo(function SearchInput({
     endpoint,
+    initialQuery = '',
     placeholder,
     debounceMs = 300,
     minChars = 2,
@@ -148,6 +150,7 @@ export const SearchInput = memo(function SearchInput({
         reset,
     } = useSearch({
         endpoint,
+        initialQuery,
         debounceMs,
         minChars,
         locale,

@@ -22,7 +22,12 @@ import { useCart as useCartHook } from '@/hooks/useCart';
 import { useCart } from '@/contexts/CartContext';
 import { useFlyToCart } from '@/hooks/useFlyToCart';
 import { useFavorites } from '@/contexts/FavoritesContext';
+import ProductPageRenderer from '@/components/product-builder/ProductPageRenderer';
+import type { ProductDesign } from '@/components/product-builder/design';
+import { useProductPreview } from '@/components/product-builder/useProductPreview';
+
 interface ProductDetailClientProps {
+  design: ProductDesign | null;
   product: ProductData;
   locale: string;
 }
@@ -30,7 +35,11 @@ interface ProductDetailClientProps {
 export default function ProductDetailClient({
   product,
   locale,
+  design,
 }: ProductDetailClientProps) {
+  const draft = useProductPreview();
+  const layout = draft ?? design;
+  const initial = product.reacentlyAddedDetails.find(v => v.quantity > 0) ?? product.reacentlyAddedDetails[0];
   // Memoize expensive computations
   const colors = useMemo(
     () => getUniqueColors(product.reacentlyAddedDetails),
@@ -46,8 +55,8 @@ const imageRef = useRef<HTMLDivElement>(null);
   // State
   const { session, loading } = useSession();
   const isArabic = locale === 'ar';
-  const [selectedColor, setSelectedColor] = useState(colors[0]?.id ?? 0);
-  const [selectedSize, setSelectedSize] = useState(sizes[0]?.id ?? 0);
+  const [selectedColor, setSelectedColor] = useState(initial?.itemColor ?? 0);
+  const [selectedSize, setSelectedSize] = useState(initial?.itemSize ?? 0);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [quantity, setQuantity] = useState(1);
     const { addToCart, isLoading: isAddingToCart } = useCartHook(locale);
@@ -67,10 +76,10 @@ const { incrementCount } = useCart();
     [product.reacentlyAddedDetails, selectedColor, selectedSize]
   );
 
- /*  const discountPercentage = useMemo(
-    () => calculateDiscountPercentage(product.originalPrice, product.dealPrice),
-    [product.originalPrice, product.dealPrice]
-  ); */
+  const variant = product.reacentlyAddedDetails.find(v => v.itemColor === selectedColor && v.itemSize === selectedSize);
+  const price = product.hasDeal ? product.dealPrice : variant?.price ?? product.price;
+
+
   const discountPercentage = useMemo(
     () => product.hasDeal
       ? calculateDiscountPercentage(product.originalPrice, product.dealPrice)
@@ -127,7 +136,7 @@ const { incrementCount } = useCart();
   }, []);
 
   const handleAddToCart = useCallback(async() => {
-    if (currentStock === 0) return;
+    if (currentStock <= 0 || quantity > currentStock) return;
     
     if (!session) {
       toast.error(isArabic ? 'يرجى تسجيل الدخول أولاً' : 'Please login first', {
@@ -154,7 +163,7 @@ const { incrementCount } = useCart();
             itemCode: product.itemCode,
             itemColor: selectedColor,
             itemSize: selectedSize,
-            price: product.price,
+            price: layout ? price : product.price,
             quantity: quantity,
         });
      if (success) {
@@ -163,7 +172,7 @@ const { incrementCount } = useCart();
             // Optimistic UI update
             incrementCount();
         }
-  }, [product.itemCode, product.reacentlyAddedDetails, selectedColor, selectedSize, quantity, currentStock, session, isArabic,  addToCart,
+  }, [layout, price, product.price, product.itemCode, product.reacentlyAddedDetails, selectedColor, selectedSize, quantity, currentStock, session, isArabic,  addToCart,
         flyToCart,
         incrementCount]);
 
@@ -188,6 +197,16 @@ const { incrementCount } = useCart();
       getVariantStock(product.reacentlyAddedDetails, selectedColor, sizeId),
     [product.reacentlyAddedDetails, selectedColor]
   );
+
+  if (layout) {
+    return <ProductPageRenderer design={layout} state={{
+      product, arabic: isArabic, colors, sizes, color: selectedColor, size: selectedSize,
+      stock: currentStock, price, quantity, selectColor: handleColorChange,
+      selectSize: handleSizeChange, setQuantity, stockFor: getStockForSize,
+      add: handleAddToCart, favorite: productIsFavorite, toggleFavorite: handleToggleFavorite,
+      adding: isAddingToCart, preview: Boolean(draft), imageRef,
+    }}/>;
+  }
 
   return (
     <>

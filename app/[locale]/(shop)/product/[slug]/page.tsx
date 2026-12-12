@@ -1,3 +1,5 @@
+import PublishedDesignSync from '@/components/PublishedDesignSync';
+import { getPageBuilderProduct } from '@/lib/page-builder';
 // app/[locale]/(shop)/product/[slug]/page.tsx
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -14,7 +16,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { locale, slug } = await params;
   
   const response = await serverApi.get(
-    `/api/HomeV2/getItemById?ItemId=${slug}`,
+    `/api/HomeV2/getItemById?ItemId=${encodeURIComponent(slug)}`,
     { locale, revalidate: 3600 }
   );
   if (!response.success || !response.data) {
@@ -37,15 +39,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ProductPage({ params }: PageProps) {
   const { locale, slug } = await params;
 
-  // Fetch product data on server
-  const response = await serverApi.get(
-    `/api/HomeV2/getItemById?ItemId=${slug}`,
-    { 
-      locale,
-      revalidate: 300, // Revalidate every 5 minutes
-      tags: [`product-${slug}`]
-    }
-  );
+  const [response, template] = await Promise.all([
+    serverApi.get(`/api/HomeV2/getItemById?ItemId=${encodeURIComponent(slug)}`, {
+      locale, revalidate: 300, tags: [`product-${slug}`],
+    }),
+    getPageBuilderProduct(locale),
+  ]);
 
   if (!response.success || !response.data) {
     notFound();
@@ -53,6 +52,9 @@ export default async function ProductPage({ params }: PageProps) {
 
   const product: ProductData = response.data.data;
 
-  return <ProductDetailClient product={product} locale={locale} />;
+  return <>
+    <PublishedDesignSync page="product" version={template?.version} />
+    <ProductDetailClient key={slug} design={template?.design ?? null} product={product} locale={locale} />
+  </>;
 }
 

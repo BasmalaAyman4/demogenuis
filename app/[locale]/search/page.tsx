@@ -3,11 +3,10 @@
 
 import { SearchInput } from '@/components/search/SearchInput';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useCallback } from 'react';
+import { Suspense, useState, useCallback } from 'react';
 import { ShoppingBag, TrendingUp, Package, Star, Tag, Sparkles } from 'lucide-react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
 import noImage from '@/public/No_Image.png'
 
 interface ItemType {
@@ -44,8 +43,10 @@ interface SearchResponse {
   status: number;
 }
 
-export default function SearchPage() {
+function SearchPageContent() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get('q') || '';
   const segments = pathname.split('/').filter(Boolean);
   const router = useRouter();
   const locale = segments[0] as 'en' | 'ar';
@@ -122,6 +123,7 @@ export default function SearchPage() {
         >
           <SearchInput
             endpoint="/api/ItemTypes/getItems"
+            initialQuery={initialQuery}
             placeholder={t.searchPlaceholder}
             debounceMs={300}
             minChars={2}
@@ -320,5 +322,13 @@ export default function SearchPage() {
         </motion.div>
       </div>
     </div>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen" />}>
+      <SearchPageContent />
+    </Suspense>
   );
 }

@@ -22,6 +22,9 @@ interface ProductCardProps {
     locale: string;
     priority?: boolean;
     showActions?: boolean;
+    showColors?: boolean;
+    showSizes?: boolean;
+    compact?: boolean;
 }
 
 export const ProductCard = memo(function ProductCard({
@@ -29,6 +32,9 @@ export const ProductCard = memo(function ProductCard({
     locale,
     priority = false,
     showActions = true,
+    showColors: allowColors = true,
+    showSizes: alwaysShowSizes = false,
+    compact = false,
 }: ProductCardProps) {
     const imageRef = useRef<HTMLDivElement>(null!);
     const { session } = useSession();
@@ -149,13 +155,15 @@ export const ProductCard = memo(function ProductCard({
 
     return (
         <motion.article
-            className="group relative bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+            className={`group relative bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow text-gray-900 ${
+                compact ? 'grid grid-cols-[120px_1fr] sm:grid-cols-[140px_1fr] items-center' : ''
+            }`}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: 'easeOut' }}
             layout
         >
-            <Link href={`/${locale}/product/${product.itemCode}`} className="block">
+            <Link href={`/${locale}/product/${product.itemCode}`} className={`block relative ${compact ? 'h-full' : ''}`}>
                 <ProductImage
                     images={images}
                     alt={productName}
@@ -165,7 +173,7 @@ export const ProductCard = memo(function ProductCard({
                 />
             </Link>
 
-            {showActions && (
+            {showActions && !compact && (
                 <ProductActions
                     isFavorite={productIsFavorite}
                     onToggleFavorite={handleToggleFavorite}
@@ -186,9 +194,9 @@ export const ProductCard = memo(function ProductCard({
                 </motion.div>
             )}
 
-            <div className="p-4 space-y-3">
+            <div className="p-4 space-y-3 min-w-0">
                 <Link href={`/${locale}/product/${product.itemCode}`}>
-                    <h3 className="text-sm font-medium text-gray-900 line-clamp-2 hover:text-gray-600 transition-colors min-h-[2.5rem]">
+                    <h3 className={`text-sm font-medium text-gray-900 line-clamp-2 hover:text-gray-600 transition-colors ${compact ? '' : 'min-h-[2.5rem]'}`}>
                         {productName}
                     </h3>
                 </Link>
@@ -204,7 +212,7 @@ export const ProductCard = memo(function ProductCard({
                     )}
                 </div>
 
-                {colors.length > 0 && (
+                {allowColors && colors.length > 0 && (
                     <ColorSelector
                         colors={colors}
                         selectedColorId={selectedColorId}
@@ -213,7 +221,7 @@ export const ProductCard = memo(function ProductCard({
                 )}
 
                 <AnimatePresence>
-                    {showSizes && availableSizes.length > 0 && (
+                    {(showSizes || alwaysShowSizes) && availableSizes.length > 0 && (
                         <motion.div
                             className="space-y-2"
                             initial={{ opacity: 0, height: 0 }}
@@ -237,11 +245,11 @@ export const ProductCard = memo(function ProductCard({
                     type="button"
                     onClick={handleAddToCart}
                     disabled={isAddingToCart}
-                    className="w-full bg-white border border-gray-900 text-gray-900 py-3 rounded-lg 
+                    className="w-full bg-white border border-gray-900 text-gray-900 py-2.5 sm:py-3 rounded-lg 
                         hover:bg-black hover:text-white transition-colors duration-200 
                         flex items-center justify-center gap-2 font-medium 
                         disabled:opacity-50 disabled:cursor-not-allowed
-                        text-sm sm:text-base"
+                        text-xs sm:text-sm md:text-base"
                     whileHover={{ scale: isAddingToCart ? 1 : 1.02 }}
                     whileTap={{ scale: isAddingToCart ? 1 : 0.98 }}
                 >

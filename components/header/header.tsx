@@ -1,119 +1,100 @@
 // components/header/header.tsx
-import Link from 'next/link';
-import { Suspense } from 'react';
 import { serverApi } from '@/lib/server-fetch';
-import { OffersBar } from './offers-bar';
-import { DynamicHeaderClient, type HeaderNavbarConfig } from './dynamic-header-client';
+import {
+  getPageBuilderHome,
+  normalizeAppearance,
+  type PageBuilderHeaderConfig,
+} from '@/lib/page-builder';
+import {
+  DynamicHeaderClient,
+  type HeaderCategory,
+  type HeaderNavbarConfig,
+} from './dynamic-header-client';
 import { MobileBottomNav } from './mobile-bottom-nav';
 import type { Locale } from '@/lib/i18n/config';
 
-interface HeaderAnnouncementConfig {
-  visible?: boolean;
-  text?: string;
-  background?: string;
-  color?: string;
-  link?: string;
-}
-
-interface PageBuilderHeaderConfig {
-  order?: string[];
-  announcement?: HeaderAnnouncementConfig;
-  navbar?: HeaderNavbarConfig;
-}
-
 interface HeaderProps {
   locale: Locale;
-  dictionary: any;
+  dictionary?: any;
 }
 
 const defaultNavbarConfig: HeaderNavbarConfig = {
   visible: true,
   background: '#ffffff',
-  color: '#3969a7',
-  storeName: 'Blabla',
+  color: '#253d31',
+  storeName: 'Store',
   logoUrl: '',
   logoWidth: 110,
+  categoryIds: null,
+  searchStyle: 'icon-label',
+  mobileSearch: 'icon',
+  placement: 'normal',
   items: [
-    { id: 'nav-categories', type: 'categories', visible: true, zone: 'left', link: '' },
-    { id: 'nav-logo', type: 'logo', visible: true, zone: 'center', link: '' },
+    { id: 'nav-logo', type: 'logo', visible: true, zone: 'left', link: '' },
+    { id: 'nav-categories', type: 'categories', visible: true, zone: 'center', link: '' },
     { id: 'nav-search', type: 'search', visible: true, zone: 'right', link: '/search' },
-    { id: 'nav-favorites', type: 'favorites', visible: true, zone: 'right', link: '/fav' },
+    { id: 'nav-favorites', type: 'favorites', visible: true, zone: 'right', link: '/wishlist' },
     { id: 'nav-cart', type: 'cart', visible: true, zone: 'right', link: '/cart' },
-    { id: 'nav-login', type: 'login', visible: true, zone: 'right', link: '/login' },
-  ]
+    { id: 'nav-login', type: 'login', visible: true, zone: 'right', link: '/signin' },
+  ],
 };
 
-async function getPageBuilderHeader(): Promise<PageBuilderHeaderConfig | null> {
+async function getHeaderCategories(locale: string): Promise<HeaderCategory[]> {
   try {
-    const res = await serverApi.get('/api/PageBuilder/home', {
-      revalidate: 60,
-      tags: ['page-builder-home'],
+    const res = await serverApi.get('/api/ItemTypes', {
+      locale,
+      revalidate: 600,
+      tags: ['categories'],
+      timeout: 10000,
     });
-
-    if (res.success && res.data?.content) {
-      const content = typeof res.data.content === 'string' 
-        ? JSON.parse(res.data.content) 
-        : res.data.content;
-      return content.header || null;
-    }
-  } catch (error) {
-    console.error('Failed to fetch PageBuilder header:', error);
+    const list = res.data?.data || res.data || [];
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((c: any) => c && c.typeId != null)
+      .map((c: any) => ({
+        typeId: c.typeId,
+        typeName: String(c.typeName || ''),
+      }));
+  } catch {
+    return [];
   }
-  return null;
 }
 
-export async function Header({ locale, dictionary }: HeaderProps) {
-  const headerConfig = await getPageBuilderHeader();
+export async function Header({ locale }: HeaderProps) {
+  const pageBuilder = await getPageBuilderHome();
+  const content = pageBuilder?.content || null;
+  const headerConfig: PageBuilderHeaderConfig | null = content?.header || null;
+  const appearance = normalizeAppearance(content);
 
-  const navbarConfig = headerConfig?.navbar?.visible !== false 
-    ? (headerConfig?.navbar || defaultNavbarConfig)
-    : null;
+  const order = Array.isArray(headerConfig?.order)
+    ? headerConfig.order
+    : ['announcement', 'navbar'];
 
-  const announcementConfig = headerConfig?.announcement;
-  const showAnnouncement = announcementConfig?.visible === true && announcementConfig?.text;
+  const navbarConfig = headerConfig?.navbar || defaultNavbarConfig;
+  const announcementConfig = headerConfig?.announcement || null;
 
-  const order = headerConfig?.order || ['navbar', 'announcement'];
+  const firstVisibleSection = (content?.sections || []).find((s) => s.visible !== false);
+  const canOverlay =
+    navbarConfig?.placement === 'overlay' &&
+    firstVisibleSection?.type === 'banner';
 
-  const renderAnnouncement = () => {
-    if (!showAnnouncement || !announcementConfig) return null;
-    return (
-      <div
-        key="announcement"
-        style={{
-          backgroundColor: announcementConfig.background || '#234d3e',
-          color: announcementConfig.color || '#ffffff',
-        }}
-        className="text-center py-2 px-4 text-xs md:text-sm font-medium transition-colors"
-      >
-        <div className="container mx-auto px-4">
-          {announcementConfig.link ? (
-            <Link href={announcementConfig.link} className="hover:underline">
-              {announcementConfig.text}
-            </Link>
-          ) : (
-            <span>{announcementConfig.text}</span>
-          )}
-        </div>
-      </div>
-    );
-  };
+  const needsCategories =
+    order.includes('navbar') &&
+    navbarConfig?.visible !== false &&
+    (navbarConfig?.items || []).some((i) => i.type === 'categories' && i.visible !== false);
 
-  const renderNavbar = () => {
-    if (!navbarConfig) return null;
-    return (
-      <DynamicHeaderClient
-        key="navbar"
-        navbar={navbarConfig}
-        locale={locale}
-      />
-    );
-  };
+  const categories = needsCategories ? await getHeaderCategories(locale) : [];
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-white shadow-sm">
-        {order.map((key) => (key === 'announcement' ? renderAnnouncement() : renderNavbar()))}
-      </header>
+      <DynamicHeaderClient
+        order={order}
+        announcement={announcementConfig}
+        navbar={navbarConfig}
+        categories={categories}
+        canOverlay={canOverlay}
+        locale={locale}
+      />
 
       {/* Mobile Bottom Navigation */}
       <MobileBottomNav locale={locale} />

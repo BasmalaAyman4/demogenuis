@@ -1,0 +1,407 @@
+'use client';
+
+import React, { useState, useRef } from 'react';
+import Link from 'next/link';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  bannersForRegion,
+  type BannerLayoutNode,
+  type BannerRegionNode,
+  type NormalizedBanner,
+  type PageBuilderSection,
+  type PageBuilderSectionSettings,
+} from '@/lib/page-builder-helpers';
+import styles from './PageBuilderBanner.module.css';
+
+interface PageBuilderBannerProps {
+  section: PageBuilderSection;
+  banners: NormalizedBanner[];
+  locale: string;
+  eager?: boolean;
+}
+
+function BannerLink({
+  href,
+  isExternal,
+  className,
+  children,
+}: {
+  href: string | null;
+  isExternal: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  if (!href) return <>{children}</>;
+  if (isExternal) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
+  );
+}
+
+function BannerVisual({
+  item,
+  settings,
+  locale,
+  eager = false,
+}: {
+  item: NormalizedBanner;
+  settings: PageBuilderSectionSettings;
+  locale: string;
+  eager?: boolean;
+}) {
+  const [failed, setFailed] = useState(false);
+  const isSplit = settings.presentation === 'split';
+  const defaultCta = locale === 'ar' ? 'تسوق الآن' : 'Shop Now';
+
+  const imgEl =
+    item.image && !failed ? (
+      <img
+        className={styles.splitBannerImage}
+        src={item.image}
+        alt={item.title || 'Banner'}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={eager ? 'high' : 'auto'}
+        decoding="async"
+        onError={() => setFailed(true)}
+      />
+    ) : (
+      <div className="flex items-center justify-center min-h-[200px] h-full w-full bg-gray-100 text-gray-500 text-sm">
+        {locale === 'ar' ? 'الصورة غير متاحة' : 'Image unavailable'}
+      </div>
+    );
+
+  if (isSplit) {
+    return (
+      <article className={styles.splitBanner}>
+        {imgEl}
+        <div
+          className={styles.splitBannerContent}
+          dir="auto"
+          style={{
+            backgroundColor: settings.contentBackground || '#f3eee7',
+            color: settings.textColor || '#26352f',
+          }}
+        >
+          {item.title && <h2>{item.title}</h2>}
+          {item.description && <p>{item.description}</p>}
+          {item.href && (
+            <BannerLink
+              href={item.href}
+              isExternal={item.isExternal}
+              className={styles.bannerButton}
+            >
+              {item.buttonLabel || defaultCta}
+            </BannerLink>
+          )}
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <article className={styles.plainBanner}>
+      <BannerLink href={item.href} isExternal={item.isExternal} className={styles.imageLink}>
+        {imgEl}
+      </BannerLink>
+    </article>
+  );
+}
+
+function dotShapeClass(shape?: string): string {
+  switch (shape) {
+    case 'circles':
+      return styles.indicator_circles;
+    case 'bars':
+      return styles.indicator_bars;
+    case 'squares':
+      return styles.indicator_squares;
+    case 'numbers':
+      return styles.indicator_numbers;
+    case 'active-pill':
+    default:
+      return styles.indicator_active_pill;
+  }
+}
+
+function BannerNavigation({
+  settings,
+  count,
+  activeIndex,
+  onSelect,
+  locale,
+  children,
+}: {
+  settings: PageBuilderSectionSettings;
+  count: number;
+  activeIndex: number;
+  onSelect: (index: number) => void;
+  locale: string;
+  children: React.ReactNode;
+}) {
+  const touchStartX = useRef<number | null>(null);
+  const mode = settings.pagination || 'both';
+  const showArrows = mode === 'arrows' || mode === 'both';
+  const showDots = mode === 'dots' || mode === 'both';
+  const loop = settings.paginationLoop !== false;
+  const shape = settings.dotShape || 'active-pill';
+  const position = settings.dotsPosition || 'below';
+  const alignment = {
+    start: 'flex-start',
+    center: 'center',
+    end: 'flex-end',
+  }[settings.dotsAlignment || 'center'];
+
+  function move(delta: number) {
+    if (count <= 1) return;
+    const next = activeIndex + delta;
+    onSelect(loop ? (next + count) % count : Math.max(0, Math.min(count - 1, next)));
+  }
+
+  const sliderVars = {
+    '--banner-dot': settings.dotColor || '#cbd5e1',
+    '--banner-active': settings.activeDotColor || '#26352f',
+    '--banner-arrow-bg': settings.arrowBackground || '#ffffff',
+    '--banner-arrow-color': settings.arrowColor || '#26352f',
+    '--banner-dot-size': `${settings.dotSize || 10}px`,
+  } as React.CSSProperties;
+
+  return (
+    <div
+      className={styles.bannerSlider}
+      style={sliderVars}
+      onTouchCancel={() => { touchStartX.current = null; }}
+      onTouchStart={(e) => {
+        touchStartX.current = e.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(e) => {
+        if (touchStartX.current === null || count <= 1) return;
+        const deltaX = (e.changedTouches[0]?.clientX ?? touchStartX.current) - touchStartX.current;
+        touchStartX.current = null;
+        if (Math.abs(deltaX) > 40) {
+          move(deltaX < 0 ? 1 : -1);
+        }
+      }}
+    >
+      <div className={styles.bannerSlideFrame}>
+        {children}
+        {count > 1 && showArrows && (
+          <div className={styles.bannerArrows} dir="ltr">
+            <button
+              type="button"
+              className={`${styles.bannerArrow} ${
+                settings.arrowShape === 'square' ? styles.squareArrow : ''
+              }`}
+              aria-label={locale === 'ar' ? 'البانر السابق' : 'Previous banner'}
+              disabled={!loop && activeIndex === 0}
+              onClick={() => move(-1)}
+            >
+              <ChevronLeft size={22} />
+            </button>
+            <button
+              type="button"
+              className={`${styles.bannerArrow} ${
+                settings.arrowShape === 'square' ? styles.squareArrow : ''
+              }`}
+              aria-label={locale === 'ar' ? 'البانر التالي' : 'Next banner'}
+              disabled={!loop && activeIndex === count - 1}
+              onClick={() => move(1)}
+            >
+              <ChevronRight size={22} />
+            </button>
+          </div>
+        )}
+      </div>
+
+      {count > 1 && showDots && (
+        <div
+          className={`${styles.bannerIndicators} ${
+            position === 'inside' ? styles.insideIndicators : ''
+          }`}
+          style={{ justifyContent: alignment }}
+          dir="ltr"
+        >
+          {Array.from({ length: count }, (_, index) => (
+            <button
+              key={index}
+              type="button"
+              className={`${styles.bannerIndicator} ${dotShapeClass(shape)}`}
+              aria-label={locale === 'ar' ? `عرض البانر ${index + 1}` : `Show banner ${index + 1}`}
+              aria-current={index === activeIndex ? 'true' : undefined}
+              onClick={() => onSelect(index)}
+            >
+              {shape === 'numbers' ? index + 1 : null}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SliderController({
+  items,
+  settings,
+  locale,
+  eager = false,
+}: {
+  items: NormalizedBanner[];
+  settings: PageBuilderSectionSettings;
+  locale: string;
+  eager?: boolean;
+}) {
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const activeIndex = Math.max(0, items.findIndex(({ id }) => id === activeId));
+  const activeItem = items[activeIndex];
+  if (!activeItem) return null;
+
+  return (
+    <BannerNavigation
+      settings={settings}
+      count={items.length}
+      activeIndex={activeIndex}
+      onSelect={(index) => setActiveId(items[index].id)}
+      locale={locale}
+    >
+      <BannerVisual key={activeItem.image} item={activeItem} settings={settings} locale={locale} eager={eager && activeIndex === 0} />
+    </BannerNavigation>
+  );
+}
+
+function BannerLayoutTree({
+  node,
+  renderRegion,
+}: {
+  node: BannerLayoutNode;
+  renderRegion: (region: BannerRegionNode) => React.ReactNode;
+}) {
+  if (node.kind === 'region') {
+    return <>{renderRegion(node)}</>;
+  }
+  const tracks = `minmax(0, ${node.ratio}fr) minmax(0, ${100 - node.ratio}fr)`;
+  return (
+    <div
+      className={styles.layoutBranch}
+      style={
+        node.direction === 'row'
+          ? { gridTemplateColumns: tracks }
+          : { gridTemplateRows: tracks }
+      }
+    >
+      {node.children.map((child) => (
+        <BannerLayoutTree key={child.id} node={child} renderRegion={renderRegion} />
+      ))}
+    </div>
+  );
+}
+
+function RegionSlider({
+  region,
+  sectionSettings,
+  items,
+  locale,
+  eager,
+}: {
+  region: BannerRegionNode;
+  sectionSettings: PageBuilderSectionSettings;
+  items: NormalizedBanner[];
+  locale: string;
+  eager: boolean;
+}) {
+  const config: PageBuilderSectionSettings = {
+    ...sectionSettings,
+    ...region.settings,
+  };
+  const slides = config.display === 'single' ? items.slice(0, 1) : items;
+
+  return (
+    <div
+      className={styles.multiBannerRegion}
+      role="group"
+      aria-label={region.label}
+      style={
+        {
+          '--region-fit': config.fit || 'cover',
+          '--region-position': config.imagePosition || 'center',
+        } as React.CSSProperties
+      }
+    >
+      {slides.length > 0 ? (
+        <SliderController items={slides} settings={config} locale={locale} eager={eager} />
+      ) : (
+        <div className={styles.emptyBannerRegion} aria-hidden="true" />
+      )}
+    </div>
+  );
+}
+
+export function PageBuilderBanner({ section, banners, locale, eager = false }: PageBuilderBannerProps) {
+  const settings = section.settings || {};
+  const wrapClass = settings.width === 'center' ? styles.centerWrap : styles.fullWrap;
+  const fitStyle = {
+    '--region-fit': settings.fit || 'cover',
+    '--region-position': settings.imagePosition || 'center',
+  } as React.CSSProperties;
+
+  if (!banners.length) return null;
+
+  if (settings.presentation === 'multi' && settings.bannerLayout) {
+    const tree = settings.bannerLayout;
+    return (
+      <div className={wrapClass}>
+        <div
+          className={styles.multiBannerGrid}
+          data-mobile-layout={settings.mobileLayout || 'stack'}
+          dir="ltr"
+          style={
+            {
+              '--multi-height': `${settings.multiHeight || 480}px`,
+              '--multi-gap': `${settings.multiGap ?? 16}px`,
+              '--multi-radius': `${settings.multiRadius ?? 10}px`,
+              '--mobile-region-height': `${settings.mobileRegionHeight || 260}px`,
+            } as React.CSSProperties
+          }
+        >
+          <BannerLayoutTree
+            node={tree}
+            renderRegion={(region) => (
+              <RegionSlider
+                key={region.id}
+                region={region}
+                sectionSettings={settings}
+                items={bannersForRegion(banners, region.id, tree)}
+                locale={locale}
+                eager={eager && region.id === banners[0].regionId}
+              />
+            )}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (settings.layout === 'two-column') {
+    return (
+      <div className={wrapClass} style={fitStyle}>
+        <div className={styles.twoColumnBanners}>
+          {banners.map((item, index) => (
+            <BannerVisual key={item.id} item={item} settings={settings} locale={locale} eager={eager && index === 0} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={wrapClass} style={fitStyle}>
+      <SliderController items={banners} settings={settings} locale={locale} eager={eager} />
+    </div>
+  );
+}

@@ -1,0 +1,365 @@
+.centerWrap {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 24px;
+}
+
+.fullWrap {
+  width: 100%;
+}
+
+.bannerSlider {
+  position: relative;
+  min-width: 0;
+}
+
+.bannerSlideFrame {
+  position: relative;
+  overflow: hidden;
+}
+
+.bannerArrows {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.bannerArrow {
+  pointer-events: auto;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--banner-arrow-color, #26352f);
+  background: var(--banner-arrow-bg, #ffffff);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.bannerArrow:hover:not(:disabled) {
+  transform: scale(1.06);
+}
+
+.squareArrow {
+  border-radius: 8px;
+}
+
+.bannerArrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.bannerSlider button:focus-visible {
+  outline: 3px solid var(--banner-active);
+  outline-offset: 3px;
+}
+
+.bannerIndicators {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 20px;
+}
+
+.insideIndicators {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 3;
+}
+
+.bannerIndicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+
+.bannerIndicator::before {
+  content: '';
+  display: block;
+  width: var(--banner-dot-size, 10px);
+  height: var(--banner-dot-size, 10px);
+  border-radius: 50%;
+  background: var(--banner-dot, #cbd5e1);
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.bannerIndicator[aria-current="true"]::before {
+  background: var(--banner-active, #26352f);
+}
+
+.indicator_active_pill[aria-current="true"],
+.indicator_bars {
+  width: calc(var(--banner-dot-size, 10px) * 3 + 8px);
+}
+
+.indicator_active_pill[aria-current="true"]::before,
+.indicator_bars::before {
+  width: calc(var(--banner-dot-size, 10px) * 3);
+  border-radius: 999px;
+}
+
+.indicator_squares::before {
+  border-radius: 2px;
+}
+
+.indicator_circles::before {
+  border-radius: 50%;
+}
+
+.indicator_numbers {
+  min-width: 28px;
+  width: calc(var(--banner-dot-size, 10px) * 2.5);
+  height: calc(var(--banner-dot-size, 10px) * 2.5);
+  min-height: 28px;
+  border-radius: 50%;
+  background: var(--banner-dot, #cbd5e1);
+  color: #111111;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.indicator_numbers::before {
+  display: none;
+}
+
+.indicator_numbers[aria-current="true"] {
+  background: var(--banner-active, #26352f);
+  color: #ffffff;
+}
+
+.splitBanner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  width: 100%;
+}
+
+.plainBanner {
+  width: 100%;
+  overflow: hidden;
+}
+
+.imageLink {
+  display: block;
+}
+
+.splitBannerImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  max-height: 560px;
+  object-fit: var(--region-fit, cover);
+  object-position: var(--region-position, center);
+}
+
+.plainBanner .splitBannerImage {
+  height: auto;
+  aspect-ratio: auto 16 / 7;
+  min-height: 0;
+  max-height: none;
+  object-fit: var(--region-fit, cover);
+  object-position: var(--region-position, center);
+}
+
+.splitBannerContent {
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+
+.splitBannerContent h2 {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 0 20px;
+}
+
+.splitBannerContent p {
+  font-size: 18px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.bannerButton {
+  display: inline-block;
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+  text-decoration: none;
+  padding: 12px 24px;
+  margin-top: 16px;
+  transition: opacity 0.15s ease;
+}
+
+.bannerButton:hover {
+  opacity: 0.78;
+}
+
+.twoColumnBanners {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Multi-region layout */
+.multiBannerGrid {
+  height: var(--multi-height, 480px);
+  min-width: 0;
+  width: 100%;
+}
+
+.layoutBranch {
+  display: grid;
+  position: relative;
+  gap: var(--multi-gap, 16px);
+  min-width: 0;
+  min-height: 0;
+}
+
+.multiBannerGrid > .layoutBranch {
+  height: 100%;
+}
+
+.multiBannerGrid {
+  container-type: inline-size;
+}
+
+.multiBannerRegion {
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--multi-radius, 10px);
+  overflow: hidden;
+  background: rgba(128, 128, 128, 0.08);
+}
+
+.multiBannerRegion .bannerSlider {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
+}
+
+.multiBannerRegion .bannerSlideFrame {
+  height: 100%;
+  min-height: 0;
+}
+
+.multiBannerRegion .plainBanner,
+.multiBannerRegion .splitBanner,
+.multiBannerRegion .plainBanner > a {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+
+.multiBannerRegion .splitBanner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.multiBannerRegion .splitBannerImage {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+  object-fit: var(--region-fit, cover);
+  object-position: var(--region-position, center);
+}
+
+.multiBannerRegion .splitBannerContent {
+  padding: 20px;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.multiBannerRegion .splitBannerContent h2 {
+  font-size: clamp(18px, 2cqw, 32px);
+  margin-bottom: 10px;
+}
+
+.multiBannerRegion .splitBannerContent p {
+  font-size: 14px;
+}
+
+.multiBannerRegion .bannerButton {
+  padding: 8px 12px;
+  margin-top: 8px;
+}
+
+.emptyBannerRegion {
+  height: 100%;
+}
+
+@media (max-width: 600px) {
+  .centerWrap {
+    padding: 12px 16px;
+  }
+
+  .splitBanner,
+  .multiBannerRegion .splitBanner,
+  .twoColumnBanners {
+    grid-template-columns: 1fr;
+  }
+
+  .splitBannerContent {
+    padding: 24px;
+  }
+
+  .splitBannerContent h2 {
+    font-size: 26px;
+  }
+
+  .multiBannerRegion .splitBanner {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .multiBannerGrid[data-mobile-layout="stack"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--multi-gap, 16px);
+    height: auto;
+  }
+
+  .multiBannerGrid[data-mobile-layout="stack"] .layoutBranch {
+    display: contents;
+  }
+
+  .multiBannerGrid[data-mobile-layout="stack"] .multiBannerRegion {
+    height: var(--mobile-region-height, 260px);
+    flex-shrink: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bannerArrow,
+  .bannerIndicator::before {
+    transition: none;
+  }
+}

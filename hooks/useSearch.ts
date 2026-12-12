@@ -6,6 +6,7 @@ import { api } from '@/lib/api-client';
 
 interface UseSearchOptions {
     endpoint: string;
+    initialQuery?: string;
     debounceMs?: number;
     minChars?: number;
     locale?: string;
@@ -61,6 +62,7 @@ const searchCache = new SearchCache();
 export function useSearch<T = any>(options: UseSearchOptions) {
     const {
         endpoint,
+        initialQuery = '',
         debounceMs = 300,
         minChars = 2,
         locale = 'ar',
@@ -71,7 +73,13 @@ export function useSearch<T = any>(options: UseSearchOptions) {
         onError,
     } = options;
 
-    const [searchText, setSearchText] = useState('');
+    const [searchText, setSearchText] = useState(initialQuery);
+
+    useEffect(() => {
+        if (initialQuery) {
+            setSearchText(initialQuery);
+        }
+    }, [initialQuery]);
     const [state, setState] = useState<SearchState<T>>({
         data: null,
         isLoading: false,

@@ -8,7 +8,7 @@ import Image from 'next/image';
 interface ImageGalleryProps {
   images: string[];
   productName: string;
-      imageRef?: RefObject<HTMLDivElement>; // Changed from HTMLImageElement to HTMLDivElement
+      imageRef?: RefObject<HTMLDivElement | null>; // Changed from HTMLImageElement to HTMLDivElement
   
 }
 

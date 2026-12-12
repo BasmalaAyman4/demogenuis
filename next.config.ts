@@ -31,7 +31,7 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'apitest.geniussystemapi.com',
+        hostname: 'apitest.geniussystemtest.com',
       },
       {
         protocol: 'https',
@@ -112,7 +112,7 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'apitest.geniussystemapi.com',
+        hostname: 'apitest.geniussystemtest.com',
       },
       {
         protocol: 'https',

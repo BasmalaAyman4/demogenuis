@@ -1,0 +1,42 @@
+.availability {
+  --status-ink: #176749;
+  --status-fill: #e7f5ed;
+  --status-meter: #27835b;
+  line-height: 1.45;
+}
+.availability[data-stock-state="low-stock"] {
+  --status-ink: #843b17;
+  --status-fill: #fff0df;
+  --status-meter: #c26627;
+}
+.availability[data-stock-state="sold-out"] {
+  --status-ink: #62596d;
+  --status-fill: #f0edf4;
+  --status-meter: #7c6a8d;
+}
+.status { display: flex; align-items: center; gap: 7px; }
+.status svg { flex: 0 0 auto; }
+.availability[data-availability-layout="badge"] {
+  display: inline-flex;
+  background: var(--status-fill);
+  color: var(--status-ink);
+  padding: 5px 9px;
+  border-radius: 6px;
+}
+.dot { border-radius: 50%; width: 8px; height: 8px; flex: 0 0 8px; background: var(--status-meter); }
+.availability:is([data-availability-layout="progress"], [data-availability-layout="urgency-progress"]) { display: grid; gap: 7px; font-weight: 600; }
+.availability progress { display: block; appearance: none; width: 100%; height: 7px; border: 0; border-radius: 10px; background: var(--status-fill); overflow: hidden; }
+.availability progress::-webkit-progress-bar { background: var(--status-fill); }
+.availability progress::-webkit-progress-value { background: var(--status-meter); border-radius: 10px; }
+.availability progress::-moz-progress-bar { background: var(--status-meter); border-radius: 10px; }
+.availability:is([data-availability-layout="urgency"], [data-availability-layout="urgency-progress"], [data-availability-layout="card"]) {
+  background: var(--status-fill);
+  color: var(--status-ink);
+  border-radius: 8px;
+  padding: 9px 11px;
+}
+.availability[data-availability-layout="card"] {
+  border-inline-start: 3px solid var(--status-meter);
+  padding-block: 12px;
+  font-weight: 600;
+}

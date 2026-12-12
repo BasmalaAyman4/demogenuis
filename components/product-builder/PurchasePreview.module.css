@@ -1,0 +1,18 @@
+.actions, .stepper { display: flex; align-items: stretch; gap: 6px; }
+.purchase .primary { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 7px; overflow-wrap: anywhere; }
+.purchase .primary { background: var(--store-accent); color: white; border-color: var(--store-accent); }
+.purchase .primary:hover:not(:disabled) { background: color-mix(in srgb, var(--store-accent), #000 16%); }
+.purchase .favorite { background: transparent; border-color: var(--store-accent); color: var(--store-text); }
+.purchase .favorite { flex: 0 0 38px; padding: 5px; }
+.purchase .favorite[aria-pressed="true"] { color: var(--store-accent); }
+.purchase .primary svg { flex-shrink: 0; }
+.stepper { flex: 0 0 auto; gap: 0; border: 1px solid #94889d80; border-radius: 7px; }
+.stepper button { min-height: 32px; min-width: 25px; padding: 2px 4px; border: 0; background: transparent; }
+.stepper output { display: grid; place-items: center; min-width: 18px; font-variant-numeric: tabular-nums; }
+.message:not(:empty) { display: block; margin-top: 4px; font-size: 11px; }
+.message:empty { position: absolute; }
+@container (max-width: 245px) {
+  .actions { flex-wrap: wrap; }
+  .purchase .primary { flex-basis: 90px; }
+}
+.purchase { container-type: inline-size; }
