@@ -1,6 +1,8 @@
 // app/[locale]/favorites/page.tsx
 'use client';
 
+import { SummaryCard, useCardDesign } from '@/components/shared/builders/CardLibrary';
+
 import { useFavorites } from '@/contexts/FavoritesContext';
 import { motion } from 'framer-motion';
 import { Heart, Loader2 } from 'lucide-react';
@@ -12,8 +14,11 @@ interface FavoritesPageProps {
 }
 
 export default function FavoritesPage({ params }: FavoritesPageProps) {
+  const {template, mobile} = useCardDesign(undefined, undefined);
   const { locale } = use(params);
   const { favoritesData, isLoading, removeFavorite } = useFavorites();
+  const hasHeart = template?.blocks.some((block: {type: string; visible: boolean; settings: {device?: string}}) =>
+    block.type === 'wishlist' && block.visible && block.settings.device !== (mobile ? 'desktop' : 'mobile'));
   const isArabic = locale === 'ar';
 
   if (isLoading) {
@@ -59,7 +64,14 @@ export default function FavoritesPage({ params }: FavoritesPageProps) {
       </h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {favoritesData.map((product, index) => (
+        {favoritesData.map((product, index) => template ? (
+          <div key={product.itemCode} className="flex flex-col gap-2">
+            <SummaryCard product={product} locale={locale} template={template} mobile={mobile}/>
+            {!hasHeart && <button type="button" className="text-sm underline" onClick={() => removeFavorite(product.itemCode)}>
+              {isArabic ? 'إزالة من المفضلة' : 'Remove from favorites'}
+            </button>}
+          </div>
+        ) : (
           <motion.div
             key={product.itemCode}
             initial={{ opacity: 0, y: 20 }}

@@ -1,6 +1,8 @@
 // app/[locale]/search/page.tsx
 'use client';
 
+import { SummaryCard, useCardDesign } from '@/components/shared/builders/CardLibrary';
+
 import { SearchInput } from '@/components/search/SearchInput';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Suspense, useState, useCallback } from 'react';
@@ -44,6 +46,7 @@ interface SearchResponse {
 }
 
 function SearchPageContent() {
+  const {template, mobile} = useCardDesign(undefined, undefined);
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
@@ -153,7 +156,9 @@ function SearchPageContent() {
 
               {/* Products Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {searchResults.map((item, index) => (
+                {searchResults.map((item, index) => template ? (
+          <SummaryCard key={item.itemCode} product={item} locale={locale} template={template} mobile={mobile}/>
+        ) : (
                   <motion.div
                     key={item.id}
                     initial={{ opacity: 0, y: 20 }}

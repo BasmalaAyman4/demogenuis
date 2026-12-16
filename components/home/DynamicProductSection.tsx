@@ -7,6 +7,7 @@ import type { Product } from '@/types/product';
 import { ProductCard } from '@/components/ui/product-card';
 
 interface DynamicProductSectionProps {
+  cardTemplateId?: string;
   title?: string;
   products: Product[];
   layout?: 'grid' | 'compact' | 'rail' | string;
@@ -17,6 +18,7 @@ interface DynamicProductSectionProps {
 }
 
 export function DynamicProductSection({
+  cardTemplateId,
   title,
   products,
   layout = 'grid',
@@ -84,7 +86,7 @@ export function DynamicProductSection({
               key={product.id}
               className="flex-shrink-0 w-[68%] sm:w-[44%] md:w-[30%] lg:w-[24%] snap-start"
             >
-              <ProductCard
+              <ProductCard cardTemplateId={cardTemplateId}
                 product={product}
                 locale={locale}
                 priority={index < 4}
@@ -97,7 +99,7 @@ export function DynamicProductSection({
       ) : layout === 'compact' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
           {products.map((product, index) => (
-            <ProductCard
+            <ProductCard cardTemplateId={cardTemplateId}
               key={product.id}
               product={product}
               locale={locale}
@@ -111,7 +113,7 @@ export function DynamicProductSection({
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
           {products.map((product, index) => (
-            <ProductCard
+            <ProductCard cardTemplateId={cardTemplateId}
               key={product.id}
               product={product}
               locale={locale}

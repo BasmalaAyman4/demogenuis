@@ -269,6 +269,7 @@ async function DynamicDealsSection({
   return (
     <section style={sectionStyle(section, usePaletteEverywhere)}>
       <DynamicProductSection
+        cardTemplateId={section.settings?.cardTemplateId}
         title={title}
         products={products}
         layout={layout}
@@ -316,6 +317,7 @@ async function DynamicBestSellingSection({
   return (
     <section style={sectionStyle(section, usePaletteEverywhere)}>
       <DynamicProductSection
+        cardTemplateId={section.settings?.cardTemplateId}
         title={title}
         products={products}
         layout={layout}
@@ -355,6 +357,7 @@ async function DynamicRecentlyArrivedSection({
   return (
     <section style={sectionStyle(section, usePaletteEverywhere)}>
       <DynamicProductSection
+        cardTemplateId={section.settings?.cardTemplateId}
         title={title}
         products={products}
         layout={layout}
@@ -400,6 +403,7 @@ async function DynamicCategoryProductsSection({
   return (
     <section style={sectionStyle(section, usePaletteEverywhere)}>
       <DynamicProductSection
+        cardTemplateId={section.settings?.cardTemplateId}
         title={title}
         products={products}
         layout={section.settings?.layout || 'grid'}

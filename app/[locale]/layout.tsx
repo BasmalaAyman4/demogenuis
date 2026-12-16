@@ -1,3 +1,4 @@
+import { CardLibrary } from '@/components/shared/builders/CardLibrary';
 import PublishedDesignSync from '@/components/PublishedDesignSync';
 import type { Metadata } from 'next';
 import SessionProvider from '@/components/SessionProvider';
@@ -7,7 +8,7 @@ import { Noto_Sans_Arabic } from 'next/font/google';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { Header } from '@/components/header/header';
 import { StoreThemeProvider } from '@/components/theme/StoreThemeProvider';
-import { getPageBuilderHome, normalizeAppearance } from '@/lib/page-builder';
+import { getPageBuilderCards, getPageBuilderHome, normalizeAppearance } from '@/lib/page-builder';
 import { type Locale } from '@/lib/i18n/config';
 import { Toaster } from 'sonner';
 import { CartProvider } from '@/contexts/CartContext';
@@ -43,9 +44,10 @@ interface LayoutProps {
 
 export default async function RootLayout({ children, params }: LayoutProps) {
   const { locale } = await params;
-  const [dictionary, pageBuilder] = await Promise.all([
+  const [dictionary, pageBuilder, cards] = await Promise.all([
     getDictionary(locale),
     getPageBuilderHome(),
+    getPageBuilderCards(),
   ]);
   const appearance = normalizeAppearance(pageBuilder?.content);
   const fontClass = locale === 'ar' ? noto.variable : nunito.variable;
@@ -59,8 +61,9 @@ export default async function RootLayout({ children, params }: LayoutProps) {
             <FavoritesProvider locale={locale}>
               <StoreThemeProvider appearance={appearance}>
                 <Header locale={locale} dictionary={dictionary} />
+                <PublishedDesignSync page="productCard" version={cards?.version} />
                 <main className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))]">
-                  {children}
+                  <CardLibrary homeCardId={pageBuilder?.content.cardTemplateId} library={cards?.library}>{children}</CardLibrary>
                 </main>
                 <Toaster
                   position={locale === 'ar' ? 'top-left' : 'top-right'}

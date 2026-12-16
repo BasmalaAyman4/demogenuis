@@ -17,7 +17,22 @@ import { useCart } from '@/contexts/CartContext';
 import { useFavorites } from '@/contexts/FavoritesContext';
 import { useFlyToCart } from '@/hooks/useFlyToCart';
 
+import Card from '@/components/shared/builders/Card';
+import { useCardDesign } from '@/components/shared/builders/CardLibrary';
+import { useRouter } from 'next/navigation';
+
+interface CardSelection {
+    color?: number;
+    size?: number;
+    price: number;
+    quantity: number;
+    element: HTMLElement | null;
+    buy: boolean;
+    after: string;
+}
+
 interface ProductCardProps {
+    cardTemplateId?: string;
     product: Product;
     locale: string;
     priority?: boolean;
@@ -28,6 +43,7 @@ interface ProductCardProps {
 }
 
 export const ProductCard = memo(function ProductCard({
+    cardTemplateId,
     product,
     locale,
     priority = false,
@@ -36,6 +52,8 @@ export const ProductCard = memo(function ProductCard({
     showSizes: alwaysShowSizes = false,
     compact = false,
 }: ProductCardProps) {
+    const { template, mobile } = useCardDesign(cardTemplateId, undefined);
+    const router = useRouter();
     const imageRef = useRef<HTMLDivElement>(null!);
     const { session } = useSession();
 
@@ -85,7 +103,7 @@ export const ProductCard = memo(function ProductCard({
     // Check if product is favorite
     const productIsFavorite = isFavorite(product.itemCode);
 
-    const handleAddToCart = useCallback(async () => {
+    const submitCart = useCallback(async (choice?: CardSelection) => {
         if (!session) {
             toast.error(isArabic ? 'يرجى تسجيل الدخول أولاً' : 'Please login first', {
                 duration: 800,
@@ -96,7 +114,7 @@ export const ProductCard = memo(function ProductCard({
             return;
         }
 
-        if (!selectedSize && availableSizes.length > 0) {
+        if (!choice && !selectedSize && availableSizes.length > 0) {
             setShowSizes(true);
             toast.info(isArabic ? 'الرجاء اختيار المقاس' : 'Please select a size', {
                 duration: 500,
@@ -106,20 +124,24 @@ export const ProductCard = memo(function ProductCard({
 
         const success = await addToCart({
             itemCode: product.id || product.itemCode,
-            itemColor: selectedColorId,
-            itemSize: selectedSize,
-            price: displayPrice,
-            quantity: 1,
+            itemColor: choice?.color ?? selectedColorId,
+            itemSize: choice ? choice.size : selectedSize,
+            price: choice?.price ?? displayPrice,
+            quantity: choice?.quantity ?? 1,
         });
 
         if (success) {
-            flyToCart(imageRef.current);
+            flyToCart(choice?.element ?? imageRef.current);
+            if (choice?.buy) router.push('/' + locale + '/checkout');
+            else if (choice?.after === 'cart_page') router.push('/' + locale + '/cart');
+            else if (choice?.after === 'toast') toast.success(isArabic ? 'تمت الإضافة للسلة' : 'Added to cart');
             incrementCount();
             setShowSizes(false);
             setSelectedSize(undefined);
         }
+        return success;
     }, [
-        session,
+        router, locale, session,
         product.id,
         product.itemCode,
         selectedColorId,
@@ -152,6 +174,17 @@ export const ProductCard = memo(function ProductCard({
         setSelectedSize(undefined);
         setShowSizes(false);
     }, []);
+
+    const handleAddToCart = () => submitCart();
+    if (template) {
+        const view = () => router.push('/' + locale + '/product/' + encodeURIComponent(product.itemCode));
+        return <Card apiBase={process.env.NEXT_PUBLIC_API_URL + '/api'} template={template} product={product} locale={locale} mobile={mobile} priority={priority}
+            actions={{view, favorite: productIsFavorite, toggle: handleToggleFavorite, busy: isAddingToCart,
+                add: (choice: CardSelection) => {
+                    if (!choice.color || !Number.isFinite(choice.price)) { view(); return false; }
+                    return submitCart(choice);
+                }}} />;
+    }
 
     return (
         <motion.article

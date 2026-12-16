@@ -1,9 +1,10 @@
+import { cardRevision } from '@/lib/card-revision';
 import { serverApi } from '@/lib/server-fetch';
 
 export const dynamic = 'force-dynamic';
 
-type Page = 'home' | 'product';
-type Listener = (version: number | null) => void;
+type Page = 'home' | 'product' | 'productCard';
+type Listener = (version: string | number | null) => void;
 
 // Share upstream checks across open tabs on this server, including when a
 // publish notification reaches another instance or a proxy drops the stream.
@@ -13,7 +14,7 @@ function channel(page: Page) {
   let checking = false;
   let again = false;
   let lastCheck = 0;
-  let version: number | null = null;
+  let version: string | number | null = null;
 
   async function check(published = false) {
     if (!listeners.size) return;
@@ -28,8 +29,8 @@ function channel(page: Page) {
         cache: 'no-store', timeout: 4500,
       });
       const payload = result.data?.data ?? result.data;
-      version = result.success && payload?.pageKey === page && payload.isPublished !== false &&
-        Number.isInteger(payload.versionNo) ? payload.versionNo : null;
+      version = result.success && payload?.pageKey?.toLowerCase() === page.toLowerCase() && payload.isPublished !== false &&
+        Number.isInteger(payload.versionNo) ? (page === 'productCard' ? cardRevision(payload) : payload.versionNo) : null;
       for (const send of listeners) send(version);
     } finally {
       lastCheck = Date.now();
@@ -59,10 +60,10 @@ function channel(page: Page) {
   };
 }
 
-const channels = { home: channel('home'), product: channel('product') };
+const channels = { home: channel('home'), product: channel('product'), productCard: channel('productCard') };
 function getChannel(request: Request) {
   const page = new URL(request.url).searchParams.get('page');
-  return page === 'home' || page === 'product' ? channels[page] : null;
+  return page === 'home' || page === 'product' || page === 'productCard' ? channels[page] : null;
 }
 
 // A dashboard hint can only trigger a fresh read of the public API.

@@ -96,6 +96,7 @@ export type BannerLayoutNode = BannerRegionNode | BannerSplitNode;
 
 export interface PageBuilderSectionSettings extends Omit<BannerRegionSettings, 'presentation'> {
   title?: string;
+  cardTemplateId?: string;
   layout?: string;
   background?: string;
   limit?: number;
@@ -126,6 +127,7 @@ export interface PageBuilderSection {
 }
 
 export interface PageBuilderContent {
+  cardTemplateId?: string;
   schemaVersion?: number;
   page?: string;
   theme?: string;

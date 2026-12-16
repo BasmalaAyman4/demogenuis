@@ -1,3 +1,5 @@
+import { cardRevision } from './card-revision';
+import { publishedCards } from '@/components/shared/builders/cardModel';
 import { publishedProduct } from '@/components/product-builder/design';
 import { cache } from 'react';
 import { serverApi } from '@/lib/server-fetch';
@@ -33,4 +35,13 @@ export const getPageBuilderProduct = cache(async (locale: string) => {
   } catch {
     return null;
   }
+});
+
+export const getPageBuilderCards = cache(async () => {
+  const response = await serverApi.get('/api/PageBuilder/productCard', {
+    cache: 'no-store', timeout: 5000,
+  });
+  if (!response.success) return null;
+  const page = response.data?.data ?? response.data;
+  return { library: publishedCards(response.data), version: page && cardRevision(page) };
 });
