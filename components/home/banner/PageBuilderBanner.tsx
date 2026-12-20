@@ -2,7 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import {
   bannersForRegion,
   type BannerLayoutNode,
@@ -11,6 +11,7 @@ import {
   type PageBuilderSection,
   type PageBuilderSectionSettings,
 } from '@/lib/page-builder-helpers';
+import { SummaryCard, useCardDesign } from '@/components/shared/builders/CardLibrary';
 import styles from './PageBuilderBanner.module.css';
 
 interface PageBuilderBannerProps {
@@ -46,6 +47,130 @@ function BannerLink({
   );
 }
 
+function LookBanner({
+  item,
+  settings,
+  locale,
+  eager = false,
+}: {
+  item: NormalizedBanner;
+  settings: PageBuilderSectionSettings;
+  locale: string;
+  eager?: boolean;
+}) {
+  const [failed, setFailed] = useState(false);
+  const { template, mobile } = useCardDesign(settings.cardTemplateId, undefined);
+  const side = settings.lookSide || 'right';
+  const width = Math.min(70, Math.max(40, settings.lookWidth ?? 60));
+  const isArabic = locale === 'ar';
+  const heading = item.title || (isArabic ? 'اشتري اللوك' : 'Shop the look');
+  const currency = isArabic ? 'ج.م' : 'EGP';
+
+  return (
+    <article
+      className={`${styles.lookBanner} ${side === 'right' ? styles.lookHeroRight : styles.lookHeroLeft}`}
+      style={{ '--look-hero-width': `${width}%` } as React.CSSProperties}
+    >
+      <div className={styles.lookHero}>
+        {item.image && !failed ? (
+          <img
+            src={item.image}
+            alt={heading}
+            loading={eager ? 'eager' : 'lazy'}
+            fetchPriority={eager ? 'high' : 'auto'}
+            decoding="async"
+            onError={() => setFailed(true)}
+          />
+        ) : (
+          <div className={styles.lookHeroFallback}>
+            {isArabic ? 'الصورة غير متاحة' : 'Image unavailable'}
+          </div>
+        )}
+      </div>
+
+      <div className={styles.lookPanel} dir={isArabic ? 'rtl' : 'ltr'}>
+        <h2 className={styles.lookTitle} dir="auto">
+          {heading}
+        </h2>
+        {item.description && (
+          <p className={styles.lookDescription} dir="auto">
+            {item.description}
+          </p>
+        )}
+
+        {item.products.length > 0 && (
+          <div className={styles.lookProductsGrid}>
+            {item.products.map((product) => {
+              if (template) {
+                const cardProduct = {
+                  ...product,
+                  id: product.itemCode,
+                  itemNameA: product.itemName,
+                  itemNameE: product.itemName,
+                  originalPrice: product.price,
+                  twoImages: product.mainPic ? [product.mainPic] : [],
+                };
+                return (
+                  <SummaryCard
+                    key={product.itemCode}
+                    product={cardProduct}
+                    locale={locale}
+                    template={template}
+                    mobile={mobile}
+                  />
+                );
+              }
+              const hasDeal = Boolean(product.dealPrice && product.dealPrice > 0 && product.dealPrice < product.price);
+              const displayPrice = hasDeal ? product.dealPrice! : product.price;
+
+              return (
+                <Link
+                  key={product.itemCode}
+                  href={`/${locale}/product/${encodeURIComponent(product.itemCode)}`}
+                  className={styles.lookProductCard}
+                >
+                  <div className={styles.lookProductImage}>
+                    {product.mainPic ? (
+                      <img
+                        src={product.mainPic}
+                        alt={product.itemName || product.itemCode}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <div className={styles.lookHeroFallback} />
+                    )}
+                    <span className={styles.lookProductAction} aria-hidden="true">
+                      <Plus size={16} />
+                    </span>
+                  </div>
+                  <div className={styles.lookProductInfo}>
+                    <span className={styles.lookProductName} dir="auto">
+                      {product.itemName || product.itemCode}
+                    </span>
+                    {displayPrice > 0 && (
+                      <div className={styles.lookProductPrices}>
+                        <bdi className={styles.lookProductPrice}>
+                          {currency} {Number(displayPrice).toLocaleString('en-US')}
+                        </bdi>
+                        {hasDeal && (
+                          <bdi className={styles.lookProductOldPrice}>
+                            {currency} {Number(product.price).toLocaleString('en-US')}
+                          </bdi>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
 function BannerVisual({
   item,
   settings,
@@ -58,6 +183,9 @@ function BannerVisual({
   eager?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
+  if (settings.presentation === 'look' || (item.targetType === 'products' && item.products.length > 0)) {
+    return <LookBanner item={item} settings={settings} locale={locale} eager={eager} />;
+  }
   const isSplit = settings.presentation === 'split';
   const defaultCta = locale === 'ar' ? 'تسوق الآن' : 'Shop Now';
 

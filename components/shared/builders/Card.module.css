@@ -50,3 +50,6 @@
 .cartRow .heart { width:38px; height:auto; min-height:38px; flex:none; }
 .cartRow .primary { flex:1 0 7em; min-width:0; width:auto; padding-inline:5px; }
 
+
+.photo[data-ratio="original"] > button { display:block; height:auto; }
+.photo[data-ratio="original"] > button img { height:auto; aspect-ratio:auto 3/4; }

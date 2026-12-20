@@ -101,7 +101,9 @@ export interface PageBuilderSectionSettings extends Omit<BannerRegionSettings, '
   background?: string;
   limit?: number;
   width?: 'full' | 'center';
-  presentation?: 'image' | 'split' | 'multi';
+  presentation?: 'image' | 'split' | 'multi' | 'look';
+  lookSide?: 'right' | 'left';
+  lookWidth?: number;
   bannerLayout?: BannerLayoutNode;
   multiHeight?: number;
   multiGap?: number;
@@ -136,6 +138,14 @@ export interface PageBuilderContent {
   appearance?: Partial<AppearanceConfig>;
 }
 
+export interface BannerProduct {
+  itemCode: string;
+  itemName: string;
+  mainPic: string;
+  price: number;
+  dealPrice?: number;
+}
+
 export interface RawPageBuilderBanner {
   id: number | string;
   sectionKey: string;
@@ -151,6 +161,8 @@ export interface RawPageBuilderBanner {
   targetType?: string | null;
   targetId?: string | number | null;
   publicLink?: string | null;
+  productItemCodes?: string[] | null;
+  products?: BannerProduct[] | null;
   isAppDownloadLink?: boolean;
   isActive?: boolean;
   buttonLabel?: string | null;
@@ -167,6 +179,10 @@ export interface NormalizedBanner {
   image: string;
   title: string;
   description: string;
+  targetType: string | null;
+  targetId: string | null;
+  productItemCodes: string[];
+  products: BannerProduct[];
   href: string | null;
   isExternal: boolean;
   isAppDownloadLink: boolean;
@@ -316,8 +332,17 @@ export function resolveBannerHref(
   if (type === 'category' && targetId) {
     return { href: `/${locale}/category/${encodeURIComponent(targetId)}`, isExternal: false };
   }
+  if (type === 'subcategory' && targetId) {
+    return { href: `/${locale}/category/${encodeURIComponent(targetId)}`, isExternal: false };
+  }
+  if (type === 'brand' && targetId) {
+    return { href: `/${locale}/search?q=${encodeURIComponent(targetId)}`, isExternal: false };
+  }
   if ((type === 'item' || type === 'product') && targetId) {
     return { href: `/${locale}/product/${encodeURIComponent(targetId)}`, isExternal: false };
+  }
+  if (type === 'products') {
+    return { href: null, isExternal: false };
   }
 
   const cleanPublic = safeLink(raw.publicLink);
@@ -343,6 +368,25 @@ export function bannerSectionKey(sectionId: string, allSections: PageBuilderSect
     .filter((section) => section.type === 'banner')
     .findIndex((section) => section.id === sectionId);
   return index >= 0 ? String(index + 1) : '';
+}
+
+export function normalizeBannerProducts(rawProducts: unknown): BannerProduct[] {
+  if (!Array.isArray(rawProducts)) return [];
+  return rawProducts
+    .filter((item): item is Record<string, unknown> => isRecord(item) && item.itemCode != null && String(item.itemCode).trim() !== '')
+    .map((item) => {
+      const price = Number(item.price ?? 0);
+      const rawDealPrice = item.dealPrice != null ? Number(item.dealPrice) : undefined;
+      return {
+        itemCode: String(item.itemCode).trim(),
+        itemName: String(item.itemName || item.itemNameA || item.itemNameE || ''),
+        mainPic: String(item.mainPic || item.image || ''),
+        price: Number.isFinite(price) ? price : 0,
+        ...(rawDealPrice !== undefined && Number.isFinite(rawDealPrice) && rawDealPrice > 0
+          ? { dealPrice: rawDealPrice }
+          : {}),
+      };
+    });
 }
 
 export function normalizeMergedBanners(
@@ -381,6 +425,14 @@ export function normalizeSectionBanners(
         regions.length > 0
           ? regions[sortOrder - 1]?.id || regions[0]?.id || ''
           : '';
+      const products = normalizeBannerProducts(row.products);
+      const rawCodes = Array.isArray(row.productItemCodes) ? row.productItemCodes : [];
+      const seenCodes = new Set<string>();
+      const productItemCodes = (rawCodes.length > 0 ? rawCodes : products.map((p) => p.itemCode))
+        .map((code) => String(code ?? '').trim())
+        .filter((code) => code.length > 0 && !seenCodes.has(code) && Boolean(seenCodes.add(code)));
+      const targetType = row.targetType ? String(row.targetType).trim().toLowerCase() : null;
+      const targetId = row.targetId != null ? String(row.targetId).trim() || null : null;
 
       return {
         id: String(row.id ?? `${sectionKey}-${sortOrder}-${slideOrder}-${index}`),
@@ -392,6 +444,10 @@ export function normalizeSectionBanners(
         image,
         title: String(row.title || ''),
         description: String(row.description || ''),
+        targetType,
+        targetId,
+        productItemCodes,
+        products,
         href,
         isExternal,
         isAppDownloadLink: row.isAppDownloadLink === true,
@@ -452,6 +508,10 @@ export function normalizeLegacyHomeBanners(rawList: any[], locale: string): Norm
         image,
         title: String(row?.title || ''),
         description: String(row?.description || ''),
+        targetType: bannerType || null,
+        targetId: row?.productId ?? row?.categoryId ?? row?.targetId ?? null,
+        productItemCodes: [],
+        products: [],
         href,
         isExternal: false,
         isAppDownloadLink: false,

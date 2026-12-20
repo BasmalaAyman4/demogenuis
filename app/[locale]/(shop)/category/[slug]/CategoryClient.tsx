@@ -27,7 +27,11 @@ interface FilterState {
   maxPrice: number;
 }
 
+import Listing from '@/components/shared/builders/Listing';
+import { ProductCard } from '@/components/ui/product-card';
+
 interface CategoryClientProps {
+  listing?: React.ComponentProps<typeof Listing>['template'];
   basicData: BasicData;
   categoryId: number;
   locale: string;
@@ -35,7 +39,7 @@ interface CategoryClientProps {
 }
 
 export default function CategoryClient({
-  basicData,
+  listing, basicData,
   categoryId,
   locale,
 }: CategoryClientProps) {
@@ -54,6 +58,7 @@ export default function CategoryClient({
 
   // ✅ FETCH ALL PRODUCTS ONCE (on mount)
   useEffect(() => {
+    let active = true;
     const fetchAllProducts = async () => {
       setLoading(true);
       setError(null);
@@ -73,6 +78,7 @@ export default function CategoryClient({
           { skipCache: false }
         );
 
+        if (!active) return;
         if (response.success && response.data) {
           let productsArray: Product[] = [];
 
@@ -90,19 +96,22 @@ export default function CategoryClient({
           setAllProducts([]);
         }
       } catch (err) {
+        if (!active) return;
         console.error('Fetch products error:', err);
         setError('Failed to load products');
         setAllProducts([]);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchAllProducts();
+    return () => { active = false; };
   }, [categoryId, locale]);
 
   // ✅ CLIENT-SIDE FILTERING (INSTANT!)
   const filteredProducts = useMemo(() => {
+    if (listing) return [];
     let result = [...allProducts];
 
     // Filter by subcategories
@@ -145,7 +154,7 @@ export default function CategoryClient({
     }
 
     return result;
-  }, [allProducts, filters]);
+  }, [allProducts, filters, listing]);
 
   // Pagination for filtered products
   const {
@@ -187,6 +196,12 @@ export default function CategoryClient({
       (filters.maxPrice < (basicData.priceRange?.maxPrice || 1000) ? 1 : 0)
     );
   }, [filters, basicData.priceRange?.maxPrice]);
+
+  if (listing) return <Listing key={JSON.stringify(listing)} template={listing} products={allProducts}
+    category={{...basicData.category,subCategories:basicData.subCategories}}
+    locale={locale} loading={loading} error={error}
+    renderCard={(product: Product, cardId: string, layout: string, index: number) =>
+      <ProductCard product={product} cardTemplateId={cardId} listingLayout={layout} locale={locale} priority={index<2}/>}/>;
 
   return (
     <div className="min-h-screen bg-gray-50">

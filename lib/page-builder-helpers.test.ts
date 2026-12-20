@@ -207,3 +207,32 @@ test('appearance normalization and contrastText work as expected', () => {
   assert.equal(contrastText('#234d3e'), '#ffffff');
   assert.equal(contrastText('#8bd5b3'), '#000000');
 });
+
+test('normalizes shop-the-look products and new target types', () => {
+  const sections = [{ id: 'look-1', type: 'banner', settings: { presentation: 'look' as const } }];
+  const normalized = normalizeMergedBanners([
+    {
+      id: 99,
+      sectionKey: '1',
+      sortOrder: 1,
+      slideOrder: 1,
+      picLink: 'https://example.com/look.webp',
+      title: 'اشتري اللوك',
+      targetType: 'products',
+      products: [
+        { itemCode: '400760', itemName: 'بيجامه كريسماس', mainPic: 'https://example.com/p1.webp', price: 995 },
+        { itemCode: '101666', itemName: 'تيشرت تريكو', mainPic: 'https://example.com/p2.webp', price: 1350 },
+      ],
+    },
+  ], sections[0], sections, 'ar');
+  assert.equal(normalized.length, 1);
+  assert.equal(normalized[0].targetType, 'products');
+  assert.equal(normalized[0].href, null);
+  assert.deepEqual(normalized[0].productItemCodes, ['400760', '101666']);
+  assert.equal(normalized[0].products.length, 2);
+  assert.equal(normalized[0].products[0].price, 995);
+
+  assert.equal(resolveBannerHref({ targetType: 'subcategory', targetId: '14' }, 'en').href, '/en/category/14');
+  assert.equal(resolveBannerHref({ targetType: 'brand', targetId: 'beneshty' }, 'ar').href, '/ar/search?q=beneshty');
+  assert.equal(resolveBannerHref({ targetType: 'products', targetId: null }, 'ar').href, null);
+});

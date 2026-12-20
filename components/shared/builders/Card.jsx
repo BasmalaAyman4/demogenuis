@@ -23,7 +23,7 @@ function Choices({options,selected,change,settings,name,image,disabled}) {
   </fieldset>;
 }
 
-export default function Card({template, product:p, apiBase=null, mobile=false, locale='en', actions, priority=false}) {
+export default function Card({template, product:p, apiBase='', listingLayout, mobile=false, locale='en', actions, priority=false}) {
   const ar = locale==='ar';
   const tx = (en,arabic)=>ar?arabic:en;
   const theme = {...defaults,...template.settings,...(mobile?template.mobile:{})};
@@ -110,7 +110,7 @@ export default function Card({template, product:p, apiBase=null, mobile=false, l
     <button type="button" aria-label="Previous" onClick={()=>next(-1)}><ChevronLeft size={16}/></button>
     <button type="button" aria-label="Next" onClick={()=>next(1)}><ChevronRight size={16}/></button>
   </div>;
-  const gallery=image && <div ref={mediaRef} className={css.photo} data-media={image.layout} style={{aspectRatio:ratios[image.ratio], '--fit':image.fit}}
+  const gallery=image && <div ref={mediaRef} className={css.photo} data-media={image.layout} data-ratio={image.ratio} style={{aspectRatio:ratios[image.ratio], '--fit':image.fit}}
     onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)}
     onTouchStart={e=>{start.current=e.touches[0].clientX}} onTouchEnd={e=>{
       const delta=start.current-e.changedTouches[0].clientX;
@@ -182,7 +182,7 @@ export default function Card({template, product:p, apiBase=null, mobile=false, l
     return <div key={b.id} className={css.block} data-card-block={b.id} data-position={name==='media'?s.position:undefined}
       style={{fontSize:s.fontSize,padding:s.padding,fontWeight:s.bold?700:undefined,color:s.color||undefined}}>{content}</div>;
   });
-  return <article ref={root} className={css.card} data-card-template={template.id} data-layout={theme.direction} data-hover={theme.hover||mode.hover}
+  return <article ref={root} className={css.card} data-card-template={template.id} data-layout={listingLayout==='list'?'horizontal':theme.direction} data-hover={theme.hover||mode.hover}
     style={{'--store-accent':theme.inherit?'var(--site-primary,var(--accent,#62418a))':theme.accent,
       '--store-text':theme.inherit?'var(--site-text,#222)':theme.color,
       background:theme.inherit?'var(--site-bg,#fff)':theme.background,color:'var(--store-text)',

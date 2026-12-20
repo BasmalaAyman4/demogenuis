@@ -363,3 +363,196 @@
     transition: none;
   }
 }
+
+
+/* Shop the Look */
+.lookBanner {
+  direction: ltr;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  background: var(--site-bg, #ffffff);
+  color: var(--site-text, #1f2937);
+  overflow: hidden;
+}
+
+.lookHeroRight {
+  flex-direction: row-reverse;
+}
+
+.lookHeroLeft {
+  flex-direction: row;
+}
+
+.lookHero {
+  position: relative;
+  flex: 0 0 var(--look-hero-width, 60%);
+  width: var(--look-hero-width, 60%);
+  min-height: 420px;
+  background: #f3f4f6;
+  overflow: hidden;
+}
+
+.lookHero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.lookHeroFallback {
+  width: 100%;
+  height: 100%;
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f4f6;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.lookPanel {
+  flex: 1;
+  min-width: 0;
+  padding: clamp(20px, 3vw, 40px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+
+.lookTitle {
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 30px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--site-text, #111827);
+}
+
+.lookDescription {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  opacity: 0.8;
+}
+
+.lookProductsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 14px;
+}
+
+.lookProductCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.lookProductImage {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f3f4f6;
+}
+
+.lookProductImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.lookProductCard:hover .lookProductImage img {
+  transform: scale(1.04);
+}
+
+.lookProductAction {
+  position: absolute;
+  bottom: 10px;
+  inset-inline-start: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.94);
+  color: #111827;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.lookProductCard:hover .lookProductAction {
+  transform: scale(1.08);
+  background: var(--site-primary, #111827);
+  color: #ffffff;
+}
+
+.lookProductInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lookProductName {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lookProductPrices {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lookProductPrice {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.lookProductOldPrice {
+  font-size: 12px;
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+@media (max-width: 900px) {
+  .lookBanner,
+  .lookHeroRight,
+  .lookHeroLeft {
+    flex-direction: column;
+  }
+
+  .lookHero {
+    flex: none;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+
+  .lookPanel {
+    padding: 20px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lookProductImage img,
+  .lookProductAction {
+    transition: none;
+  }
+}

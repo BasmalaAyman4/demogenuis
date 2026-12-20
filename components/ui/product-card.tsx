@@ -32,6 +32,7 @@ interface CardSelection {
 }
 
 interface ProductCardProps {
+    listingLayout?: string;
     cardTemplateId?: string;
     product: Product;
     locale: string;
@@ -43,7 +44,7 @@ interface ProductCardProps {
 }
 
 export const ProductCard = memo(function ProductCard({
-    cardTemplateId,
+    listingLayout, cardTemplateId,
     product,
     locale,
     priority = false,
@@ -178,7 +179,7 @@ export const ProductCard = memo(function ProductCard({
     const handleAddToCart = () => submitCart();
     if (template) {
         const view = () => router.push('/' + locale + '/product/' + encodeURIComponent(product.itemCode));
-        return <Card apiBase={process.env.NEXT_PUBLIC_API_URL + '/api'} template={template} product={product} locale={locale} mobile={mobile} priority={priority}
+        return <Card listingLayout={listingLayout} apiBase={process.env.NEXT_PUBLIC_API_URL + '/api'} template={template} product={product} locale={locale} mobile={mobile} priority={priority}
             actions={{view, favorite: productIsFavorite, toggle: handleToggleFavorite, busy: isAddingToCart,
                 add: (choice: CardSelection) => {
                     if (!choice.color || !Number.isFinite(choice.price)) { view(); return false; }

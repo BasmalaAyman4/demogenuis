@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function PublishedDesignSync({page, version}: {
-  page: 'home' | 'product' | 'productCard';
+  page: 'home' | 'product' | 'productCard' | 'productListing';
   version?: number | string;
 }) {
   const router = useRouter();

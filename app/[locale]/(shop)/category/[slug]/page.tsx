@@ -1,3 +1,5 @@
+import { getListing } from '@/lib/get-listing';
+import PublishedDesignSync from '@/components/PublishedDesignSync';
 // app/[locale]/(shop)/category/[slug]/page.tsx
 import React from 'react';
 import { notFound } from 'next/navigation';
@@ -12,7 +14,7 @@ interface PageProps {
 }
 
 interface BasicData {
-  category?: { id: number; name: string; image?: string };
+  category: { id: number; name: string; image?: string };
   id?: number;
   name?: string;
   subCategories: Array<{ id: number; name: string; categoryId: number }>;
@@ -24,14 +26,14 @@ interface BasicData {
 export default async function CategoryPage({ params }: PageProps) {
   const { locale, slug } = await params;
 
-  const response = await serverApi.get(
+  const [listing,response] = await Promise.all([getListing(slug),serverApi.get(
     `/api/AdvancedSearch/getBasicData?categoryId=${slug}`,
     {
       locale,
       revalidate: 300,
       tags: [`category-${slug}`],
     }
-  );
+  )]);
 
 
   if (!response.success || !response.data) {
@@ -74,12 +76,14 @@ export default async function CategoryPage({ params }: PageProps) {
 
 
   return (
-    <CategoryClient
+    <>
+    <PublishedDesignSync page="productListing" version={listing?.version}/>
+    <CategoryClient key={slug} listing={listing?.template}
       basicData={basicData}
       categoryId={parseInt(slug)}
       locale={locale}
       slug={slug}
-    />
+    /></>
   );
 }
 

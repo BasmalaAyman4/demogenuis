@@ -1,7 +1,7 @@
 // app/[locale]/(shop)/product/[slug]/components/ProductDetailClient.tsx
 'use client';
 
-import { useState, useCallback, useMemo, useRef } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { Star, Heart, ShoppingCart, Truck } from 'lucide-react';
 import { ProductData } from '../types';
 import {
@@ -39,6 +39,14 @@ export default function ProductDetailClient({
 }: ProductDetailClientProps) {
   const draft = useProductPreview();
   const layout = draft ?? design;
+  useEffect(() => {
+    if (draft) return;
+    try {
+      const id = String(product.itemCode);
+      const previous = JSON.parse(sessionStorage.getItem('listing.recent') || '[]');
+      sessionStorage.setItem('listing.recent', JSON.stringify([id, ...previous.filter((x:string) => x !== id)].slice(0, 24)));
+    } catch { /* Storage is optional. */ }
+  }, [draft, product.itemCode]);
   const initial = product.reacentlyAddedDetails.find(v => v.quantity > 0) ?? product.reacentlyAddedDetails[0];
   // Memoize expensive computations
   const colors = useMemo(
