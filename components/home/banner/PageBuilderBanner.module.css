@@ -418,32 +418,134 @@
 .lookPanel {
   flex: 1;
   min-width: 0;
-  padding: clamp(20px, 3vw, 40px);
+  padding: clamp(16px, 2vw, 28px);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 16px;
+  gap: 14px;
 }
 
 .lookTitle {
-  margin: 0;
-  font-size: clamp(20px, 2.2vw, 30px);
+  margin: 0 auto;
+  width: 100%;
+  max-width: 680px;
+  font-size: clamp(18px, 1.8vw, 24px);
   font-weight: 700;
   line-height: 1.25;
   color: var(--site-text, #111827);
 }
 
 .lookDescription {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.65;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 680px;
+  font-size: 13px;
+  line-height: 1.55;
   opacity: 0.8;
 }
 
 .lookProductsGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px 14px;
+  gap: 16px;
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+  align-items: stretch;
+}
+
+/* Keep Card Builder cards wider and shorter inside Shop the Look without affecting other sections */
+.lookProductsGrid :global([data-card-template]) {
+  font-size: 12.5px;
+  min-width: 0;
+}
+
+.lookProductsGrid :global([data-card-template]) > :global([data-area]) {
+  padding: 10px 12px;
+  gap: 6px;
+}
+
+.lookProductsGrid :global([data-card-template]) > :global([data-area="media"]) {
+  padding: 0;
+}
+
+.lookProductsGrid :global([data-card-template]) > :global([data-area="media"]) :global([data-ratio]) {
+  width: 100%;
+  aspect-ratio: 1 / 1 !important;
+  max-height: 250px;
+  background: #f5f5f7;
+}
+
+.lookProductsGrid :global([data-card-template]) > :global([data-area="media"]) :global([data-ratio]) > button {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lookProductsGrid :global([data-card-template]) > :global([data-area="media"]) :global([data-ratio]) img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover !important;
+  object-position: center top;
+  display: block;
+}
+
+.lookProductsGrid :global([data-card-template]) > :global([data-area="action"]) {
+  padding-top: 2px;
+}
+
+.lookProductsGrid :global([data-card-template]) > :global([data-area="action"]) button {
+  padding: 8px 12px;
+  font-size: 12.5px;
+  border-radius: 6px;
+}
+
+.lookProductsGrid :global([data-card-template]) :global([data-card-block]) {
+  font-size: 12.5px;
+}
+
+.lookProductsGrid :global([data-card-template]) :global([data-position]) button {
+  width: 30px;
+  height: 30px;
+}
+
+.lookProductsGrid :global([data-card-template]) fieldset legend {
+  font-size: 11.5px;
+  margin-bottom: 4px;
+}
+
+.lookProductsGrid :global([data-card-template]) :global([data-variant-layout]) {
+  gap: 5px;
+}
+
+.lookProductsGrid :global([data-card-template]) :global([data-variant-layout]) button {
+  min-width: 30px;
+  min-height: 26px;
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+.lookProductsGrid :global([data-card-template]) :global([data-variant-layout="product-images"]) button,
+.lookProductsGrid :global([data-card-template]) :global([data-variant-layout="image-sizes"]) button {
+  min-width: 42px;
+  padding: 2px;
+  font-size: 10px;
+}
+
+.lookProductsGrid :global([data-card-template]) :global([data-variant-layout="product-images"]) button > span:first-child,
+.lookProductsGrid :global([data-card-template]) :global([data-variant-layout="image-sizes"]) button > span:first-child {
+  width: 34px;
+  height: 34px;
+}
+
+.lookProductsGrid :global([data-card-template]) :global([data-variant-layout="circles"]) button,
+.lookProductsGrid :global([data-card-template]) :global([data-variant-layout="squares"]) button,
+.lookProductsGrid :global([data-card-template]) :global([data-variant-layout="fabric-swatches"]) button,
+.lookProductsGrid :global([data-card-template]) :global([data-variant-layout="swatch-with-check"]) button {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
 }
 
 .lookProductCard {
@@ -546,7 +648,16 @@
   }
 
   .lookPanel {
-    padding: 20px 16px;
+    padding: 18px 14px;
+  }
+
+  .lookProductsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+  }
+
+  .lookProductsGrid :global([data-card-template]) > :global([data-area="media"]) :global([data-ratio]) {
+    max-height: 190px;
   }
 }
 

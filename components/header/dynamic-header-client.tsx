@@ -1,4 +1,8 @@
 'use client';
+import {Counter} from '@/components/shared/builders/CommerceExtras'
+import {subtotal} from '@/components/shared/builders/commerceModel.mjs'
+import { searchDestination } from '@/components/shared/builders/searchModel.mjs';
+import {StoreSearch,useSearchTemplate} from '@/components/shared/builders/StoreSearch';
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
@@ -57,11 +61,12 @@ export function DynamicHeaderClient({
   const pathname = usePathname();
   const router = useRouter();
   const { isAuthenticated, loading: sessionLoading } = useSession();
-  const { cartCount } = useCart();
+  const { cartCount,cartData, design:cartDesign } = useCart();
   const { favoritesData } = useFavorites();
   const { appearance, mode, palette, onAccent, toggleMode } = useStoreTheme();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const searchTemplate=useSearchTemplate(navbar?.searchTemplateId);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [failedLogo, setFailedLogo] = useState('');
@@ -130,16 +135,17 @@ export function DynamicHeaderClient({
 
   const handleSearchSubmit = (e: React.FormEvent, itemLink?: string) => {
     e.preventDefault();
-    const trimmed = searchQuery.trim();
+    navigateSearch(searchQuery.trim(),itemLink);
+  };
+  const navigateSearch = (trimmed:string,itemLink?:string,design?:string)=>{
     if (!trimmed) return;
     const baseTarget = localizeRelativeLink(itemLink || '/search', locale) || `/${locale}/search`;
-    const [base, hash] = baseTarget.split('#');
-    const separator = base.includes('?') ? '&' : '?';
     setSearchOpen(false);
-    router.push(`${base}${separator}q=${encodeURIComponent(trimmed)}${hash ? `#${hash}` : ''}`);
+    router.push(searchDestination(baseTarget, trimmed, design));
   };
 
   const renderSearchControl = (item: HeaderNavItem) => {
+    if(searchTemplate)return <StoreSearch key={item.id} t={searchTemplate} navbar={navbar} locale={locale} onSearch={(term:string)=>navigateSearch(term,item.link,searchTemplate.id)}/>;
     const searchStyle = navbar?.searchStyle || 'icon-label';
     const mobileSearch = navbar?.mobileSearch || 'icon';
 
@@ -332,15 +338,7 @@ export function DynamicHeaderClient({
             data-cart-icon
           >
             <ShoppingCart className="w-5 h-5" strokeWidth={2} />
-            {cartCount > 0 && (
-              <motion.span
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-red-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center"
-              >
-                {cartCount > 99 ? '99+' : cartCount}
-              </motion.span>
-            )}
+            <Counter mode={cartDesign.counter} zero={cartDesign.zero} count={cartCount} total={subtotal(cartData)} locale={locale}/>
           </Link>
         );
       }

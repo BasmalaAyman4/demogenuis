@@ -1,8 +1,7 @@
-
-  // hooks/useCheckout.ts
 'use client';
+import { subtotal,voucherAmount } from '@/components/shared/builders/commerceModel.mjs';
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useSession } from '@/hooks/useSession';
 import { useCart } from '@/contexts/CartContext';
 import { type Address } from '@/hooks/useAddressManagement';
@@ -34,20 +33,19 @@ interface CheckoutBasicData {
 }
 
 interface UseCheckoutOptions {
-  locale?: string;
+  locale?: string;visa?:boolean;paymentType?:number;branch?:number;voucher?:{id:number;docType:number;docValue:number};
 }
 
 export function useCheckout(options: UseCheckoutOptions = {}) {
-  const { locale = 'ar' } = options;
+  const { locale = 'ar',visa=false,paymentType=1,branch,voucher } = options;
   const { session, loading: sessionLoading } = useSession();
   const { cartData, refreshCart } = useCart();
 
   const [basicData, setBasicData] = useState<CheckoutBasicData | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  
+
   const [selectedAddress, setSelectedAddress] = useState<Address | null>(null);
-  const [paymentType, setPaymentType] = useState<1 | 2>(1);
   const [selectedCard, setSelectedCard] = useState<VisaToken | null>(null);
   const [anotherMobile, setAnotherMobile] = useState('');
   const [userName, setUserName] = useState('');
@@ -59,7 +57,15 @@ export function useCheckout(options: UseCheckoutOptions = {}) {
 
   // Fetch checkout basic data (without addresses)
   const fetchBasicData = useCallback(async () => {
-    if (!userId || !userMobile) return;
+    if (!userId || !userMobile) {
+      setLoading(false);
+      setError(
+        locale === 'ar'
+          ? 'أضف رقم الهاتف إلى حسابك أولاً'
+          : 'Add a mobile number to your profile to continue',
+      );
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -68,7 +74,7 @@ export function useCheckout(options: UseCheckoutOptions = {}) {
       const response = await api.get(
         `/api/CheckOut/getCheckoutBasicData?userId=${userId}&mobile=${userMobile}`,
         locale,
-        { skipCache: true }
+        { skipCache: true },
       );
 
       if (response.success && response.data?.data) {
@@ -88,10 +94,10 @@ export function useCheckout(options: UseCheckoutOptions = {}) {
       setLoading(false);
     }
   }, [userId, userMobile, locale]);
- 
+
   // Initial data fetch
   useEffect(() => {
-    if (!sessionLoading && userId && userMobile && !dataFetched) {
+    if (!sessionLoading && userId && !dataFetched) {
       fetchBasicData();
     }
   }, [sessionLoading, userId, userMobile, dataFetched, fetchBasicData]);
@@ -111,23 +117,21 @@ export function useCheckout(options: UseCheckoutOptions = {}) {
 
   // Calculate totals with memoization
   const calculations = useMemo(() => {
-    const itemsTotal = cartData.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    const shippingCost = selectedAddress?.shippingValue || 0;
+    const itemsTotal = subtotal(cartData);
+    const shippingCost = branch!=null?0:selectedAddress?.shippingValue || 0;
     const discount = basicData?.fixedDiscount?.discountValue || 0;
-    
+
     // Check for shipping offers
     let shippingDiscount = 0;
     if (basicData?.shippingOffer) {
-      const applicableOffer = basicData.shippingOffer.find(
-        offer => itemsTotal >= offer.orderValue
-      );
+      const applicableOffer = basicData.shippingOffer.find((offer) => itemsTotal >= offer.orderValue);
       if (applicableOffer) {
         shippingDiscount = Math.abs(applicableOffer.offerValue);
       }
     }
 
     const finalShipping = Math.max(0, shippingCost - shippingDiscount);
-    const total = itemsTotal + finalShipping - discount;
+    const total = Math.max(0,itemsTotal + finalShipping - discount - voucherAmount(voucher,itemsTotal));
 
     return {
       itemsTotal,
@@ -135,13 +139,13 @@ export function useCheckout(options: UseCheckoutOptions = {}) {
       discount,
       shippingDiscount,
       finalShipping,
-      total
+      total,
     };
-  }, [cartData, selectedAddress, basicData]);
+  }, [cartData, selectedAddress, basicData,branch,voucher]);
 
   // Validation
   const validateCheckout = useCallback(() => {
-    if (!selectedAddress) {
+    if (branch==null&&!selectedAddress) {
       toast.error('Please select a delivery address');
       return false;
     }
@@ -151,7 +155,7 @@ export function useCheckout(options: UseCheckoutOptions = {}) {
       return false;
     }
 
-    if (paymentType === 2 && !selectedCard) {
+    if (paymentType === 2 && (!visa||!selectedCard||!basicData?.visaTokens?.some(card=>card.cardToken===selectedCard.cardToken))) {
       toast.error('Please select a payment card');
       return false;
     }
@@ -162,14 +166,16 @@ export function useCheckout(options: UseCheckoutOptions = {}) {
     }
 
     return true;
-  }, [selectedAddress, userName, paymentType, selectedCard, cartData]);
+  }, [selectedAddress, userName, paymentType, selectedCard, cartData,visa,basicData,branch]);
 
   // Handle checkout submission
+  const pending = useRef(false);
   const handleCheckout = useCallback(async () => {
-    if (!validateCheckout() || !userId) {
+    if (pending.current || !validateCheckout() || !userId) {
       return { success: false, error: 'Validation failed' };
     }
 
+    pending.current = true;
     setSubmitting(true);
     setError(null);
 
@@ -181,32 +187,30 @@ export function useCheckout(options: UseCheckoutOptions = {}) {
         userName: userName.trim(),
         totalPrice: calculations.total,
         orderPrice: calculations.itemsTotal,
-        patmentType: paymentType,
-        userAddressId: selectedAddress!.id,
-        address: selectedAddress!.streetName,
-        anotherAddress: selectedAddress!.adressAdditionalInfo || '',
-        governorateCode: selectedAddress!.governorateCode,
+        patmentType: paymentType,vouchrId:voucher?.id,
+        willCollectFromBranch:branch!=null,branch,userAddressId:branch==null?selectedAddress?.id:undefined,
+        address: branch!=null?undefined:selectedAddress?.streetName,
+        anotherAddress: branch!=null?undefined:selectedAddress?.adressAdditionalInfo || '',
+        governorateCode: branch!=null?undefined:selectedAddress?.governorateCode,
         methodType: 51,
-        details: cartData.map(item => ({
+        details: cartData.map((item) => ({
           itemCode: item.itemCode,
           quantity: item.quantity,
           price: item.price,
           itemColor: item.itemColor,
-          itemSize: item.itemSize
+          itemSize: item.itemSize,
         })),
-        ...(paymentType === 2 && selectedCard ? {
-          cardToken: selectedCard.cardToken,
-          cardAlias: selectedCard.cardAlias,
-        } : {})
+        ...(paymentType === 2 && selectedCard
+          ? {
+              cardToken: selectedCard.cardToken,
+              cardAlias: selectedCard.cardAlias,
+            }
+          : {}),
       };
 
-      const response = await api.post(
-        '/api/CheckOut/checkoutweb',
-        checkoutData,
-        locale
-      );
+      const response = await api.post('/api/CheckOut/checkoutweb', checkoutData, locale);
 
-      if (response.success) {
+      if (response.success && response.data?.success !== false && response.data?.data !== false) {
         toast.success('Order placed successfully!');
         await refreshCart();
         return { success: true, data: response.data };
@@ -223,10 +227,11 @@ export function useCheckout(options: UseCheckoutOptions = {}) {
       toast.error(errorMsg);
       return { success: false, error: errorMsg };
     } finally {
+      pending.current = false;
       setSubmitting(false);
     }
   }, [
-    validateCheckout,
+    validateCheckout,branch,voucher,
     userId,
     userMobile,
     anotherMobile,
@@ -237,7 +242,7 @@ export function useCheckout(options: UseCheckoutOptions = {}) {
     cartData,
     selectedCard,
     locale,
-    refreshCart
+    refreshCart,
   ]);
 
   // Reset payment when changing type
@@ -253,25 +258,25 @@ export function useCheckout(options: UseCheckoutOptions = {}) {
     loading: loading || sessionLoading,
     submitting,
     error,
-    
+
     // Form state
     selectedAddress,
     paymentType,
     selectedCard,
     anotherMobile,
     userName,
-    
+
     // Setters
     setSelectedAddress,
-    setPaymentType,
+
     setSelectedCard,
     setAnotherMobile,
     setUserName,
-    
+
     // Computed
     calculations,
     cartData,
-    
+
     // Actions
     handleCheckout,
     validateCheckout,

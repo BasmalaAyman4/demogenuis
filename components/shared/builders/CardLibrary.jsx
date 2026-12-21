@@ -25,10 +25,10 @@ export function useCardDesign(sectionId,pageId) {
 
 // Search and favorites return summaries without the size/stock combinations
 // needed to add safely. Complete purchases on the product page.
-export function SummaryCard({product, locale, template, mobile}) {
+export function SummaryCard({product, locale, template, mobile, listingLayout=undefined}) {
   const router = useRouter();
   const {isFavorite, toggleFavorite} = useFavorites();
   const view = () => router.push('/' + locale + '/product/' + encodeURIComponent(product.itemCode));
-  return <Card apiBase={process.env.NEXT_PUBLIC_API_URL + '/api'} template={template} mobile={mobile} product={product} locale={locale}
+  return <Card listingLayout={listingLayout} apiBase={process.env.NEXT_PUBLIC_API_URL + '/api'} template={template} mobile={mobile} product={product} locale={locale}
     actions={{view, add:view, favorite:isFavorite(product.itemCode), toggle:()=>toggleFavorite(product.itemCode)}}/>;
 }

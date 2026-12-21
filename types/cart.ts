@@ -9,6 +9,7 @@ export interface CartItem {
 }
 
 export interface AddToCartParams {
+    itemName?:string; productPic?:string; colorName?:string; sizeName?:string;
     itemCode: string;
     itemColor: number;
     itemSize: number | undefined;

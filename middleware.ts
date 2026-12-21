@@ -12,9 +12,7 @@ const LOCALE_REGEX = /^\/([a-z]{2})\b/;
 const PROTECTED_ROUTES = new Set([
     '/profile',
     '/orders',
-    '/wishlist',
-    '/cart',
-    '/checkout'
+    '/wishlist'
 ]);
 
 const AUTH_ROUTES = new Set(['/signin']);

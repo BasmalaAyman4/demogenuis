@@ -25,6 +25,10 @@ interface SignInFormProps {
 
 const SignInForm = memo(function SignInForm({ locale, t }: SignInFormProps) {
     const router = useRouter();
+    const destination = () => {
+        const redirect = new URLSearchParams(location.search).get('redirect') || '';
+        return redirect.startsWith('/'+locale+'/') && !redirect.includes('\\') ? redirect : '/'+locale;
+    };
     const [step, setStep] = useState<AuthStep>('login');
     const [loginMethod, setLoginMethod] = useState<'password' | 'otp' | null>(null);
     const [userData, setUserData] = useState<LoginResponse['data'] | null>(null);
@@ -46,7 +50,7 @@ const SignInForm = memo(function SignInForm({ locale, t }: SignInFormProps) {
         try {
             const result = await loginWithPassword(mobile, password);
             if (result.success) {
-                router.push(`/${locale}`);
+                router.push(destination());
                 router.refresh();
             } else {
                 setError(result.error || 'Login failed');
@@ -109,6 +113,7 @@ const SignInForm = memo(function SignInForm({ locale, t }: SignInFormProps) {
             if (!userData.verify) {
                 setStep('complete-profile');
             } else {
+                if (!userData.token) { setError(t.InvalidOTPcode); return; }
                 const sessionResult = await signInWithOTPToken({
                     id: userData.id,
                     firstName: userData.firstName,
@@ -120,7 +125,7 @@ const SignInForm = memo(function SignInForm({ locale, t }: SignInFormProps) {
                 });
 
                 if (sessionResult.success) {
-                    router.push(`/${locale}`);
+                    router.push(destination());
                     router.refresh();
                 } else {
                     setError(sessionResult.error || 'Failed to create session');
@@ -163,7 +168,7 @@ const SignInForm = memo(function SignInForm({ locale, t }: SignInFormProps) {
                 });
 
                 if (sessionResult.success) {
-                    router.push(`/${locale}`);
+                    router.push(destination());
                     router.refresh();
                 } else {
                     setError(sessionResult.error || 'Failed to create session');

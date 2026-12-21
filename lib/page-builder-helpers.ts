@@ -42,6 +42,7 @@ export interface HeaderNavbarConfig {
   logoUrl?: string;
   logoWidth?: number;
   categoryIds?: string[] | null;
+  searchTemplateId?: string;
   searchStyle?: 'icon' | 'icon-label' | 'input';
   mobileSearch?: 'icon' | 'same';
   placement?: 'normal' | 'overlay';

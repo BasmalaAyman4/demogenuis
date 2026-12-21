@@ -97,7 +97,7 @@ export const ProductCard = memo(function ProductCard({
 
     // Hooks
     const { addToCart, isLoading: isAddingToCart } = useCartHook(locale);
-    const { incrementCount } = useCart();
+    const { afterAdd } = useCart();
     const { isFavorite, toggleFavorite, isLoading: isFavoriteLoading } = useFavorites();
     const { flyToCart } = useFlyToCart();
 
@@ -105,15 +105,7 @@ export const ProductCard = memo(function ProductCard({
     const productIsFavorite = isFavorite(product.itemCode);
 
     const submitCart = useCallback(async (choice?: CardSelection) => {
-        if (!session) {
-            toast.error(isArabic ? 'يرجى تسجيل الدخول أولاً' : 'Please login first', {
-                duration: 800,
-                description: isArabic
-                    ? 'قم بتسجيل الدخول للمتابعة'
-                    : 'Sign in to continue shopping',
-            });
-            return;
-        }
+        
 
         if (!choice && !selectedSize && availableSizes.length > 0) {
             setShowSizes(true);
@@ -124,7 +116,10 @@ export const ProductCard = memo(function ProductCard({
         }
 
         const success = await addToCart({
-            itemCode: product.id || product.itemCode,
+            itemName:productName,productPic:colors.find(c=>c.itemColor===(choice?.color??selectedColorId))?.images?.[0]||product.mainPic,
+            colorName:colors.find(c=>c.itemColor===(choice?.color??selectedColorId))?.colorName,
+            sizeName:colors.find(c=>c.itemColor===(choice?.color??selectedColorId))?.sizesCode?.find(v=>v.id===(choice?choice.size:selectedSize))?.name,
+            itemCode: product.itemCode || product.id,
             itemColor: choice?.color ?? selectedColorId,
             itemSize: choice ? choice.size : selectedSize,
             price: choice?.price ?? displayPrice,
@@ -133,16 +128,13 @@ export const ProductCard = memo(function ProductCard({
 
         if (success) {
             flyToCart(choice?.element ?? imageRef.current);
-            if (choice?.buy) router.push('/' + locale + '/checkout');
-            else if (choice?.after === 'cart_page') router.push('/' + locale + '/cart');
-            else if (choice?.after === 'toast') toast.success(isArabic ? 'تمت الإضافة للسلة' : 'Added to cart');
-            incrementCount();
+            afterAdd(choice?.buy?'buy':choice?.after);
             setShowSizes(false);
             setSelectedSize(undefined);
         }
         return success;
     }, [
-        router, locale, session,
+        router, locale, session, productName,colors,product.mainPic,
         product.id,
         product.itemCode,
         selectedColorId,
@@ -152,7 +144,7 @@ export const ProductCard = memo(function ProductCard({
         isArabic,
         addToCart,
         flyToCart,
-        incrementCount,
+        afterAdd,
     ]);
 
     const handleToggleFavorite = useCallback(async () => {

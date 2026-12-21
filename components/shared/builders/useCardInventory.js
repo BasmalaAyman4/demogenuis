@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 
-function inventory(details) {
+export function inventory(details) {
   const rows=details?.reacentlyAddedDetails;
   if (!Array.isArray(rows) || !rows.length || rows.some(r=>!Number.isFinite(r?.quantity))) return null;
   const colors=new Map();
@@ -19,10 +19,12 @@ function inventory(details) {
   return {quantity,colors:Array.from(colors.values())};
 }
 
+export const productDetailsUrl = (base,code) => base+'/HomeV2/getItemById?ItemId='+encodeURIComponent(code);
+
 // Only request details for cards near the viewport. Never send dashboard credentials.
 export default function useCardInventory(ref,apiBase,code){
   const [result,setResult]=useState(null);
-  const url=apiBase && code ? apiBase+'/HomeV2/getItemById?ItemId='+encodeURIComponent(code) : null;
+  const url=apiBase && code ? productDetailsUrl(apiBase,code) : null;
   useEffect(()=>{
     if(!url)return;
     const controller=new AbortController();

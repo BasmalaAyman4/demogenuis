@@ -1,3 +1,7 @@
+import {publishedCommerce} from '@/components/shared/builders/commerceModel.mjs';
+import {getBuilderPage} from '@/lib/get-listing';
+import {SearchProvider} from '@/components/shared/builders/StoreSearch';
+import {publishedSearch} from '@/components/shared/builders/searchModel.mjs';
 import { CardLibrary } from '@/components/shared/builders/CardLibrary';
 import PublishedDesignSync from '@/components/PublishedDesignSync';
 import type { Metadata } from 'next';
@@ -44,10 +48,10 @@ interface LayoutProps {
 
 export default async function RootLayout({ children, params }: LayoutProps) {
   const { locale } = await params;
-  const [dictionary, pageBuilder, cards] = await Promise.all([
+  const [dictionary, pageBuilder, cards, search,cart] = await Promise.all([
     getDictionary(locale),
     getPageBuilderHome(),
-    getPageBuilderCards(),
+    getPageBuilderCards(),getBuilderPage('search'),getBuilderPage('cart'),
   ]);
   const appearance = normalizeAppearance(pageBuilder?.content);
   const fontClass = locale === 'ar' ? noto.variable : nunito.variable;
@@ -57,14 +61,18 @@ export default async function RootLayout({ children, params }: LayoutProps) {
       <body cz-shortcut-listen="true" className={fontClass}>
         <SessionProvider>
           <PublishedDesignSync page="home" version={pageBuilder?.versionNo} />
-          <CartProvider locale={locale}>
+          <PublishedDesignSync page="cart" version={cart?.version}/>
+          <CartProvider locale={locale} requireLogin={!pageBuilder || appearance.requireLoginToAddToCart} template={publishedCommerce('cart',cart)}>
             <FavoritesProvider locale={locale}>
               <StoreThemeProvider appearance={appearance}>
+                <PublishedDesignSync page="search" version={search?.version}/>
+                <SearchProvider library={publishedSearch(search)}>
                 <Header locale={locale} dictionary={dictionary} />
                 <PublishedDesignSync page="productCard" version={cards?.version} />
                 <main className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))]">
                   <CardLibrary homeCardId={pageBuilder?.content.cardTemplateId} library={cards?.library}>{children}</CardLibrary>
                 </main>
+                </SearchProvider>
                 <Toaster
                   position={locale === 'ar' ? 'top-left' : 'top-right'}
                   dir={locale === 'ar' ? 'rtl' : 'ltr'}

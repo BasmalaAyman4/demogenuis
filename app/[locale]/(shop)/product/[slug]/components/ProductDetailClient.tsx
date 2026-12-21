@@ -71,7 +71,7 @@ const imageRef = useRef<HTMLDivElement>(null);
   const { isFavorite, toggleFavorite, isLoading: isFavoriteLoading } = useFavorites();
   const productIsFavorite = isFavorite(product.itemCode);
 
-const { incrementCount } = useCart();
+const { afterAdd } = useCart();
     const { flyToCart } = useFlyToCart();
   // Current selection data
   const currentImages = useMemo(
@@ -146,15 +146,7 @@ const { incrementCount } = useCart();
   const handleAddToCart = useCallback(async() => {
     if (currentStock <= 0 || quantity > currentStock) return;
     
-    if (!session) {
-      toast.error(isArabic ? 'يرجى تسجيل الدخول أولاً' : 'Please login first', {
-        duration: 3000,
-        description: isArabic 
-          ? 'قم بتسجيل الدخول للمتابعة' 
-          : 'Sign in to continue shopping',
-      });
-      return;
-    }
+    
 
     const availableSizes = getAvailableSizesForColor(
       product.reacentlyAddedDetails,
@@ -168,6 +160,7 @@ const { incrementCount } = useCart();
     
 
     const success = await addToCart({
+            itemName:product.itemName,productPic:currentImages[0],colorName:variant?.colorName,sizeName:variant?.sizeName,
             itemCode: product.itemCode,
             itemColor: selectedColor,
             itemSize: selectedSize,
@@ -178,11 +171,11 @@ const { incrementCount } = useCart();
             // Trigger flying animation
             flyToCart(imageRef.current);
             // Optimistic UI update
-            incrementCount();
+            afterAdd();
         }
-  }, [layout, price, product.price, product.itemCode, product.reacentlyAddedDetails, selectedColor, selectedSize, quantity, currentStock, session, isArabic,  addToCart,
+  }, [currentImages,variant,product.itemName,layout, price, product.price, product.itemCode, product.reacentlyAddedDetails, selectedColor, selectedSize, quantity, currentStock, session, isArabic,  addToCart,
         flyToCart,
-        incrementCount]);
+        afterAdd]);
 
 
   const handleToggleFavorite = useCallback(async () => {

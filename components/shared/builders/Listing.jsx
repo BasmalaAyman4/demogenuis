@@ -113,6 +113,7 @@ export default function Listing({
   category,
   locale = 'en',
   renderCard,
+  continuation = null,
   device = null,
   loading,
   error,
@@ -477,6 +478,7 @@ export default function Listing({
                     {tx('Load more', 'عرض المزيد')}
                   </button>
                 )}
+                {current === pages && continuation}
                 {s.backTop && shown.length > 0 && (
                   <button onClick={() => root.current.scrollIntoView({ behavior: 'smooth' })}>
                     ↑ {tx('Top', 'للأعلى')}

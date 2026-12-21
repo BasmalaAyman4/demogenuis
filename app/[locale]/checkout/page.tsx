@@ -1,14 +1,13 @@
-// app/[locale]/checkout/page.tsx
-import React, { Suspense } from 'react';
-import { CheckoutContent } from './components/CheckoutContent';
-import { CheckoutSkeleton } from './components/CheckoutSkeleton';
-
-export default function CheckoutPage() {
+import { getBuilderPage } from '@/lib/get-listing';
+import PublishedDesignSync from '@/components/PublishedDesignSync';
+import CommercePage from '@/components/shared/builders/CommercePage';
+import { publishedCommerce } from '@/components/shared/builders/commerceModel.mjs';
+export default async function CheckoutPage() {
+  const page = await getBuilderPage('checkout');
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-8">
-      <Suspense fallback={<CheckoutSkeleton />}>
-        <CheckoutContent />
-      </Suspense>
-    </div>
+    <>
+      <PublishedDesignSync page="checkout" version={page?.version} />
+      <CommercePage page="checkout" template={publishedCommerce('checkout', page)} />
+    </>
   );
 }
