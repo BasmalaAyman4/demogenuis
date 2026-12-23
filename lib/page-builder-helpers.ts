@@ -135,6 +135,7 @@ export interface PageBuilderContent {
   page?: string;
   theme?: string;
   header?: PageBuilderHeaderConfig;
+  footer?: Record<string, unknown>;
   sections?: PageBuilderSection[];
   appearance?: Partial<AppearanceConfig>;
 }

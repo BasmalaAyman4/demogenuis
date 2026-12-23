@@ -1,0 +1,20 @@
+.root{background:var(--site-bg,#fafafa);color:var(--site-text,#222);border-top:1px solid color-mix(in srgb,currentColor 16%,transparent);container-type:inline-size;font-size:14px}
+.inner{max-width:1280px;margin:auto;padding:32px 24px 16px}
+@media(max-width:767px){.root:not([data-preview-mobile=true]){padding-bottom:calc(4rem + env(safe-area-inset-bottom))}}
+.main,.bottom,.newsletter{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}
+.brand{min-width:min(200px,100%);max-width:300px}.brand strong{font-size:22px}.brand img{display:block;max-width:150px;max-height:65px;object-fit:contain}
+.groups{display:flex;flex-wrap:wrap;gap:24px 36px}.groups h2,.groups summary{font-size:14px;font-weight:650;margin:0 0 8px}
+.root ul{list-style:none;margin:0;padding:0}.root li{margin-block:4px}.root a{color:inherit;text-underline-offset:3px}.root a:hover{text-decoration:underline}
+.groups details{display:none}.bottom{margin-top:24px;padding-top:12px;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);flex-wrap:wrap}.bottom ul{display:flex;gap:10px 18px;flex-wrap:wrap}
+.newsletter{padding:16px;margin-bottom:24px;background:color-mix(in srgb,currentColor 7%,transparent);align-items:center;flex-wrap:wrap}
+.root[data-layout=Newsletter] .newsletter{padding:24px}.root[data-layout=Luxury] .brand strong{font-family:Georgia,serif;font-size:28px}
+.root:is([data-layout=Minimal],[data-layout=Compact]) .main{align-items:center;justify-content:center;flex-wrap:wrap}
+.root:is([data-layout=Minimal],[data-layout=Compact]) .groups ul{display:flex;flex-wrap:wrap;gap:8px 16px}
+.root[data-layout=Minimal] .brand{text-align:center;max-width:none;width:100%}.root[data-layout=Compact] .inner{padding-block:12px}
+.root[data-layout=Split] .main>*{flex:1}.root[data-layout=Mega] .groups{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.root:is([data-layout=Social],[data-layout=Services],[data-layout="Store locations"]) .groups section:first-child{background:color-mix(in srgb,currentColor 7%,transparent);padding:12px}
+@container(max-width:650px){.root .main{display:grid}.root .groups{display:grid}.root[data-phone="Two columns"] .groups{grid-template-columns:repeat(2,minmax(0,1fr))}.root[data-phone=Accordion] .groups section>:is(h2,ul){display:none}.root[data-phone=Accordion] .groups details{display:block}}
+.root[data-preview-mobile=true] .main,.root[data-preview-mobile=true] .groups{display:grid}
+.root[data-preview-mobile=true][data-phone="Two columns"] .groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+.root[data-preview-mobile=true][data-phone=Accordion] .groups section>:is(h2,ul){display:none}
+.root[data-preview-mobile=true][data-phone=Accordion] .groups details{display:block}

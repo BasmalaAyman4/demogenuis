@@ -1,3 +1,4 @@
+import StoreFooter from '@/components/shared/builders/StoreFooter';
 import {publishedCommerce} from '@/components/shared/builders/commerceModel.mjs';
 import {getBuilderPage} from '@/lib/get-listing';
 import {SearchProvider} from '@/components/shared/builders/StoreSearch';
@@ -69,9 +70,10 @@ export default async function RootLayout({ children, params }: LayoutProps) {
                 <SearchProvider library={publishedSearch(search)}>
                 <Header locale={locale} dictionary={dictionary} />
                 <PublishedDesignSync page="productCard" version={cards?.version} />
-                <main className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))]">
+                <main className={pageBuilder?.content.footer?.visible === true ? "flex-1" : "flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))]"}>
                   <CardLibrary homeCardId={pageBuilder?.content.cardTemplateId} library={cards?.library}>{children}</CardLibrary>
                 </main>
+                <StoreFooter footer={pageBuilder?.content.footer} locale={locale} storeName={pageBuilder?.content.header?.navbar?.storeName} />
                 </SearchProvider>
                 <Toaster
                   position={locale === 'ar' ? 'top-left' : 'top-right'}

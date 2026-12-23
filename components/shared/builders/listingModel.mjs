@@ -277,3 +277,22 @@ export function filterProducts(products, filters, sort, stock) {
       (stock === 'last' && Number(a.quantity === 0) - Number(b.quantity === 0)) || cmp[sort]?.(a, b) || 0,
   );
 }
+
+export function applyCategoryBanner(template, banners, categoryId, locale) {
+  if (!template) return template;
+  const id = String(categoryId);
+  const banner = Array.isArray(banners) && banners
+    .filter(row => row.isActive !== false && String(row.sectionKey) === id &&
+      String(row.targetType).toLowerCase() === 'category' && String(row.targetId) === id &&
+      /^https?:\/\//i.test(row.picLink || ''))
+    .sort((a,b) => (a.sortOrder || 1) - (b.sortOrder || 1) || (a.slideOrder || 1) - (b.slideOrder || 1))[0];
+  return {
+    ...template,
+    sections: template.sections.map(section => {
+      if (section.type !== 'category_banner' || section.bannerSource !== 'category') return section;
+      return banner ? { ...section, image: banner.picLink, title: banner.title || '',
+        text: banner.description || '', link: '/'+locale+'/category/'+encodeURIComponent(id) }
+        : { ...section, visible: false };
+    }),
+  };
+}

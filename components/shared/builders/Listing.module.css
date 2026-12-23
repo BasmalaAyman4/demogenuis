@@ -191,6 +191,11 @@
   border-radius: 10px;
 }
 
+.content[data-image-only='true'] img {
+  height: auto;
+  max-height: none;
+}
+
 .content[data-split='true'] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -26,7 +26,7 @@ interface BasicData {
 export default async function CategoryPage({ params }: PageProps) {
   const { locale, slug } = await params;
 
-  const [listing,response] = await Promise.all([getListing(slug),serverApi.get(
+  const [listing,response] = await Promise.all([getListing(slug, locale),serverApi.get(
     `/api/AdvancedSearch/getBasicData?categoryId=${slug}`,
     {
       locale,

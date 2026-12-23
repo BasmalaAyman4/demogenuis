@@ -36,7 +36,7 @@ const isLocal = process.env.NODE_ENV === 'development';
 function getCSP() {
     const baseCSP = [
         "default-src 'self'",
-        "connect-src 'self' https://apitest.geniussystemtest.com https://adminapi.geniussystemtest.com https://demo.geniussystemtest.com" +
+        "connect-src 'self' " + process.env.NEXT_PUBLIC_API_URL +
         (isLocal ? " ws://localhost:3000 wss://localhost:3000 http://localhost:3000" : ""),
         "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",

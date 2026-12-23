@@ -531,24 +531,27 @@ export default function Listing({
       ) : null;
     }
     const image = x.image || (x.type === 'category_banner' ? category.image : null);
+    const hasCopy = Boolean(x.title?.trim() || x.text?.trim());
+    const showShop = x.type !== 'category_banner' && image && /^https?:\/\/|^\/(?!\/)/.test(x.link);
     const content = (
       <>
         {image && <img src={image} alt={title} loading="lazy" />}
-        <div>
+        {(hasCopy || showShop) && <div>
           {x.title && <h2>{x.title}</h2>}
           {x.text && <p>{x.text}</p>}
-          {image && /^https?:\/\/|^\/(?!\/)/.test(x.link) && (
+          {showShop && (
             <span className={css.shop}>{tx('Shop collection', 'تسوّق المجموعة')}</span>
           )}
-        </div>
+        </div>}
       </>
     );
     return (
       <div
         className={css.content}
+        data-image-only={x.type === 'category_banner' && !!image && !hasCopy}
         data-split={
           !!image &&
-          !!(x.title || x.text) &&
+          hasCopy &&
           ['category_banner', 'promotional_banner', 'image_with_text'].includes(x.type)
         }
       >

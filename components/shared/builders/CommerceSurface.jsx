@@ -510,21 +510,7 @@ export default function CommerceSurface({
         </header>
       );
     }
-    if (!cart && t.headerStyle === 'Standard') {
-      return (
-        <header className={css.minimalHeader} data-style="standard">
-          <strong className={css.brandWordmark}>{storeName}</strong>
-          <nav className={css.headerLinks}>
-            <span>{tx('Shop', 'المتجر')}</span>
-            <span>{tx('Collections', 'التشكيلات')}</span>
-            <span>{tx('New In', 'وصل حديثاً')}</span>
-          </nav>
-          <button type="button" className={css.headerBackBtn} onClick={actions.back}>
-            {tx('Bag', 'السلة')} ({items.reduce((n, p) => n + p.quantity, 0)})
-          </button>
-        </header>
-      );
-    }
+
     if (overlay) {
       const closeBtn = (
         <button
@@ -558,14 +544,7 @@ export default function CommerceSurface({
               : tx('Checkout', 'إتمام الطلب')}
           </span>
         </header>
-       {/*  <div className={css.pageTitleRow}>
-          <h1>{title}</h1>
-          {t.showContinueShopping && cart && (
-            <button type="button" className={css.linkBtn} onClick={actions.back}>
-              {tx('Continue shopping →', 'متابعة التسوق ←')}
-            </button>
-          )}
-        </div> */}
+     
       </>
     );
   };
@@ -908,7 +887,6 @@ export default function CommerceSurface({
         renderThankYou()
       ) : (
         <>
-          {renderHeader()}
           {special || (!items.length ? (
             renderEmpty()
           ) : (
