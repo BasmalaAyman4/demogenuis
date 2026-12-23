@@ -10,14 +10,8 @@ function origin(name: string): string {
   return url.origin;
 }
 
-const environment = process.env.DEMO_ENV || 'test';
-if (environment !== 'test' && environment !== 'production') {
-  throw new Error('DEMO_ENV must be test or production.');
-}
-
-const prefix = environment.toUpperCase();
-const apiUrl = origin(prefix + '_API_URL');
-const deployedSite = origin(prefix + '_SITE_URL');
+const apiUrl = origin('API_URL');
+const deployedSite = origin('SITE_URL');
 const siteUrl = process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : deployedSite;
 process.env.AUTH_URL = siteUrl;
 process.env.NEXTAUTH_URL = siteUrl;

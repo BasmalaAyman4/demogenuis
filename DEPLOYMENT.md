@@ -1,23 +1,21 @@
 # Deployment
 
-The shared .env defaults to Test and keeps the API already used by this project.
-Run npm run dev locally. Local authentication uses http://localhost:3000.
+The shared .env supplies the default test URLs. Run npm run dev locally.
+Local authentication uses http://localhost:3000.
 
-For each production customer, set these values in the build environment or
-.env.production.local in that customer's deployment checkout:
+On each customer deployment, set these variables on the build server or in
+.env.production.local in the deployment checkout:
 
-    DEMO_ENV=production
-    PRODUCTION_API_URL=https://api.customer.example
-    PRODUCTION_SITE_URL=https://shop.customer.example
+    API_URL=https://api.customer.example
+    SITE_URL=https://shop.customer.example
 
-Use HTTPS origins without paths. Set EXTRA_IMAGE_ORIGINS as a comma-separated
-list if the API returns images from separate hosts. If this customer's builder
-uses a separate dashboard, set NEXT_PUBLIC_DASHBOARD_ORIGIN to its origin.
+Use HTTPS origins without paths. Server environment variables take precedence
+over files. EXTRA_IMAGE_ORIGINS is optional for separate media hosts.
+If the builder uses a separate dashboard, set NEXT_PUBLIC_DASHBOARD_ORIGIN.
 
-Run npm ci and npm run build, then deploy the matching .next/standalone output.
-Include public and .next/static in the standalone layout and start server.js.
-Set AUTH_SECRET privately for the running server, using a separate value per
-customer. Set AUTH_URL to the same site origin in the standalone server
-environment for Auth.js integrations that read runtime environment variables.
-When changing a domain, update the deployment variables, rebuild, and restart.
-Keep DNS, TLS and backend CORS aligned with the customer site.
+Run npm ci and npm run build. Deploy .next/standalone with public and
+.next/static in the standalone layout, then start server.js. Set AUTH_SECRET
+privately for each running deployment. For standalone runtime Auth.js settings,
+set AUTH_URL to the same value as SITE_URL in the server environment.
+After changing a domain, rebuild and restart. Keep DNS, TLS and backend CORS
+aligned with the customer site.

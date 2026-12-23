@@ -95,11 +95,11 @@ export function AccountSurface({
   profile,
   panels = {},
   preview = false,
-  selectedTab,
-  onSelectTab,
+  selectedTab = undefined,
+  onSelectTab = undefined,
   storeName = 'STUDIO',
   userName = 'Ahmed Mohamed',
-  onLogout,
+  onLogout = undefined,
   extraUnavailable = [],
 }) {
   const safeDesign = design || {};
