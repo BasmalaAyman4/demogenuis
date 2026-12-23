@@ -231,20 +231,7 @@ export function AccountSurface({
       dir={dir}
       style={resolveThemeVars(safeDesign, mode)}
     >
-      {preview && (
-        <header className={css.previewTopbar}>
-          <strong className={css.wordmark}>{storeName}</strong>
-          <div className={css.topbarLinks}>
-            <span>{ar ? 'المتجر' : 'Shop'}</span>
-            <span>{ar ? 'المجموعات' : 'Collections'}</span>
-            <span>{ar ? 'وصل حديثاً' : 'New In'}</span>
-          </div>
-          <span className={css.topbarRight}>
-            {ar ? 'الحساب' : 'Account'} | {ar ? 'السلة (3)' : 'Bag (3)'}
-          </span>
-        </header>
-      )}
-
+    
       <div className={css.headRow}>
         <h1>{(ar ? safeDesign.headingAr : safeDesign.heading) || (ar ? 'حسابي' : 'My Account')}</h1>
         {!preview && profile}
@@ -339,7 +326,10 @@ export function AccountLogin({
       dir={dir}
       style={{
         ...resolveThemeVars(safeDesign, mode),
-        '--login-max': layout === 'Split' ? '880px' : formWidthMap[safeDesign.loginFormWidth] || '450px',
+        '--login-max':
+          layout === 'Split'
+            ? safeDesign.loginColumns === '2' ? '960px' : '880px'
+            : formWidthMap[safeDesign.loginFormWidth] || '450px',
       }}
     >
       {overlay && (
@@ -379,10 +369,7 @@ export function AccountLogin({
           <p>{(ar ? safeDesign.loginSubtitleAr : safeDesign.loginSubtitle) || description}</p>
         </div>
         <div className={css.loginForm}>{children}</div>
-        <small className={css.secure}>
-          <ShieldCheck size={14} />
-          {ar ? 'تسجيل دخول آمن ومشفر' : 'Secure sign-in'}
-        </small>
+      
       </div>
     </section>
   );

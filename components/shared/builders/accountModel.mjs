@@ -24,7 +24,7 @@ export const presetMeta = [
 
 export const layouts = ['Sidebar', 'Horizontal tabs', 'Dashboard cards', 'Compact list'];
 export const loginLayouts = ['Centered', 'Split', 'Modal', 'Drawer'];
-export const loginMethods = ['Both', 'Mobile OTP', 'Email & password', 'Mobile & password', 'Social login', 'Password', 'Verification code'];
+export const loginMethods = ['Email & password', 'Mobile & password', 'Mobile OTP'];
 export const dashboardLayouts = ['Summary', 'Activity', 'Personalized'];
 export const profileLayouts = ['Editable form', 'Profile cards', 'Grouped settings'];
 export const addressLayouts = ['Cards', 'List', 'Accordion'];
@@ -246,7 +246,6 @@ export const fields = {
     ['loginAlign', 'Text alignment', ['Left', 'Center', 'Right']],
     ['loginButtonStyle', 'Button style', ['Solid', 'Outline']],
     ['loginButtonWidth', 'Button width', ['Full', 'Auto']],
-    ['socialButtons', 'Social buttons style', ['Both', 'Icons', 'Text']],
     ['guestPolicy', 'Guest checkout policy', guestPolicies],
     ['guestInvitePostOrder', 'Offer account creation after order'],
     ['showRecoveryLinks', 'Show forgot / reset password links'],
@@ -371,7 +370,7 @@ export function createSection(index = 0) {
     // 02 Login & Registration
     login: loginLayouts[[0, 0, 2, 1, 1, 0, 0, 3][i]],
     loginDrawerSide: 'Auto',
-    loginMethod: 'Both',
+    loginMethod: 'Mobile & password',
     otpStyle: 'Separated boxes',
     loginTitle: 'Welcome Back',
     loginTitleAr: 'مرحباً بعودتك',
@@ -387,7 +386,6 @@ export function createSection(index = 0) {
     loginAlign: 'Center',
     loginButtonStyle: 'Solid',
     loginButtonWidth: 'Full',
-    socialButtons: 'Both',
     guestPolicy: 'Account optional',
     guestInvitePostOrder: true,
     showRecoveryLinks: true,
@@ -545,7 +543,15 @@ export function normalizeDesignContent(raw) {
     t.login = loginLayouts.includes(t.login) ? t.login : loginLayouts[0];
     t.addressLayout = addressLayouts.includes(t.addressLayout) ? t.addressLayout : 'Cards';
     t.orderLayout = orderLayouts.includes(t.orderLayout) ? t.orderLayout : 'Cards';
-    t.loginMethod = loginMethods.includes(t.loginMethod) ? t.loginMethod : 'Both';
+    const legacyMethodMap = {
+      Both: 'Mobile & password',
+      Password: 'Mobile & password',
+      'Verification code': 'Mobile OTP',
+      'Social login': 'Mobile OTP',
+    };
+    t.loginMethod = loginMethods.includes(t.loginMethod)
+      ? t.loginMethod
+      : legacyMethodMap[t.loginMethod] || loginMethods[1];
     t.accent = /^#[0-9a-f]{6}$/i.test(t.accent) ? t.accent : '#225443';
     t.background = /^#[0-9a-f]{6}$/i.test(t.background) ? t.background : '#ffffff';
     t.textColor = /^#[0-9a-f]{6}$/i.test(t.textColor) ? t.textColor : '#202c28';

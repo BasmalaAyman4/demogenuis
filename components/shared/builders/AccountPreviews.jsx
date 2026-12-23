@@ -30,6 +30,10 @@ import {
   ChevronDown,
   Lock,
   ExternalLink,
+  Mail,
+  Phone,
+  Calendar,
+  Gift,
 } from 'lucide-react';
 import {
   accountTabs,
@@ -1003,18 +1007,61 @@ export function AccountAdditionalView({ section, t, ar, catalog = [] }) {
   );
 }
 
+function AuthField({ label, type = 'text', placeholder = '', icon = 'user', fieldStyle = 'Standard', maxLength = undefined }) {
+  const IconMap = { user: User, mail: Mail, phone: Phone, lock: Lock, calendar: Calendar, gift: Gift };
+  const Icon = IconMap[icon] || User;
+  if (fieldStyle === 'Floating label') {
+    return (
+      <label className={css.authField} data-style="Floating label">
+        <input type={type} placeholder=" " maxLength={maxLength} />
+        <span className={css.floatingText}>{label}</span>
+      </label>
+    );
+  }
+  if (fieldStyle === 'Icon') {
+    return (
+      <label className={css.authField} data-style="Icon">
+        <span className={css.authFieldLabel}>{label}</span>
+        <div className={css.authInputWrap}>
+          <Icon size={15} className={css.authFieldIcon} aria-hidden="true" />
+          <input type={type} placeholder={placeholder} maxLength={maxLength} />
+        </div>
+      </label>
+    );
+  }
+  return (
+    <label className={css.authField} data-style="Standard">
+      <span className={css.authFieldLabel}>{label}</span>
+      <input type={type} placeholder={placeholder} maxLength={maxLength} />
+    </label>
+  );
+}
+
+const regFieldMeta = (key) => {
+  if (key === 'email') return { type: 'email', icon: 'mail' };
+  if (key === 'mobile') return { type: 'tel', icon: 'phone' };
+  if (key === 'password' || key === 'confirmPassword') return { type: 'password', icon: 'lock' };
+  if (key === 'dob') return { type: 'date', icon: 'calendar' };
+  if (key === 'referralCode') return { type: 'text', icon: 'gift' };
+  return { type: 'text', icon: 'user' };
+};
+
 export function AccountAuthPreview({ t, ar, scenario }) {
   const tx = (en, a) => (ar ? a : en);
   const rb = t.regBlocks || {};
+  const fieldStyle = t.loginFieldStyle || 'Standard';
 
   if (scenario === 'Verification') {
     return (
-      <div className={css.stack}>
+      <div className={css.authStack}>
         {t.otpStyle === 'Single field' ? (
-          <label className={css.field}>
-            <span>{tx('Verification code', 'رمز التحقق')}</span>
-            <input placeholder="258149" maxLength={6} />
-          </label>
+          <AuthField
+            label={tx('Verification code', 'رمز التحقق')}
+            placeholder="258149"
+            icon="lock"
+            fieldStyle={fieldStyle}
+            maxLength={6}
+          />
         ) : (
           <div className={css.otpBoxes}>
             {['2', '5', '8', '', '', ''].map((v, i) => (
@@ -1023,39 +1070,56 @@ export function AccountAuthPreview({ t, ar, scenario }) {
           </div>
         )}
         <button type="button" className={css.btnPrimary}>{tx('Verify Code', 'تأكيد الكود')}</button>
-        <small className={css.centerMuted}>{tx('Resend code in 00:28 · Change mobile number', 'إعادة الإرسال خلال 00:28')}</small>
+        <small className={css.authHint}>{tx('Resend code in 00:28 · Change mobile number', 'إعادة الإرسال خلال 00:28')}</small>
       </div>
     );
   }
 
   if (scenario === 'Complete profile') {
+    const visible = registrationBlocks.filter(([k]) => rb[k] !== false && !['createBtn', 'loginLink'].includes(k));
+    const inputBlocks = visible.filter(([k]) => k !== 'terms' && k !== 'marketing');
+    const consentBlocks = visible.filter(([k]) => k === 'terms' || k === 'marketing');
     return (
-      <div className={css.stack}>
-        {registrationBlocks.filter(([k]) => rb[k] !== false && !['createBtn', 'loginLink'].includes(k)).map(([k, label]) => (
-          k === 'terms' || k === 'marketing' ? (
-            <label key={k} className={css.checkLine}>
-              <input type="checkbox" />
-              <span>{label.replace(/\s*\(.*\)/, '')}</span>
-            </label>
-          ) : (
-            <label key={k} className={css.field}>
-              <span>{label.replace(/\s*\(.*\)/, '')}</span>
-              <input type={k.includes('password') || k === 'confirmPassword' ? 'password' : 'text'} placeholder={label.replace(/\s*\(.*\)/, '')} />
-            </label>
-          )
+      <div className={css.authStack}>
+        <div className={css.authFieldsGrid}>
+          {inputBlocks.map(([k, rawLabel]) => {
+            const label = rawLabel.replace(/\s*\(.*\)/, '');
+            const meta = regFieldMeta(k);
+            return (
+              <AuthField
+                key={k}
+                label={label}
+                type={meta.type}
+                icon={meta.icon}
+                placeholder={label}
+                fieldStyle={fieldStyle}
+              />
+            );
+          })}
+        </div>
+        {consentBlocks.map(([k, rawLabel]) => (
+          <label key={k} className={css.checkLine}>
+            <input type="checkbox" />
+            <span>{rawLabel.replace(/\s*\(.*\)/, '')}</span>
+          </label>
         ))}
         <button type="button" className={css.btnPrimary}>{tx('Create Account', 'إنشاء حساب')}</button>
-        <small className={css.centerMuted}>{tx('Already have an account? Sign In', 'لديك حساب بالفعل؟ تسجيل الدخول')}</small>
+        <small className={css.authHint}>{tx('Already have an account? Sign In', 'لديك حساب بالفعل؟ تسجيل الدخول')}</small>
       </div>
     );
   }
 
   if (scenario === 'Recovery') {
     return (
-      <div className={css.stack}>
-        <label className={css.field}><span>{tx('Email or mobile', 'البريد أو رقم الهاتف')}</span><input placeholder="+20 10•••••••" /></label>
+      <div className={css.authStack}>
+        <AuthField
+          label={tx('Email or mobile', 'البريد أو رقم الهاتف')}
+          placeholder="+20 10•••••••"
+          icon="mail"
+          fieldStyle={fieldStyle}
+        />
         <button type="button" className={css.btnPrimary}>{tx('Send verification', 'إرسال رمز الاستعادة')}</button>
-        <small className={css.centerMuted}>{tx('Forgot Password → Reset Password → Reset Success', 'نسيت كلمة المرور ← تعيين كلمة جديدة ← تم بنجاح')}</small>
+        <small className={css.authHint}>{tx('Forgot Password → Reset Password → Reset Success', 'نسيت كلمة المرور ← تعيين كلمة جديدة ← تم بنجاح')}</small>
       </div>
     );
   }
@@ -1063,70 +1127,93 @@ export function AccountAuthPreview({ t, ar, scenario }) {
   if (scenario === 'Guest choice') {
     if (t.guestPolicy === 'Account required') {
       return (
-        <div className={css.stack}>
+        <div className={css.authStack}>
           <small className={css.mutedBlock}>{tx('An account is required to complete checkout.', 'يجب تسجيل الدخول لإتمام الطلب.')}</small>
-          <label className={css.field}><span>{tx('Mobile number', 'رقم الهاتف')}</span><input placeholder="+20 10•••••••" /></label>
+          <AuthField
+            label={tx('Mobile number', 'رقم الهاتف')}
+            type="tel"
+            placeholder="+20 10•••••••"
+            icon="phone"
+            fieldStyle={fieldStyle}
+          />
           <button type="button" className={css.btnPrimary}>{tx('Continue', 'متابعة')}</button>
         </div>
       );
     }
     if (t.guestPolicy === 'Guest first') {
       return (
-        <div className={css.stack}>
-          <label className={css.field}><span>{tx('Full name *', 'الاسم الكامل *')}</span><input placeholder={tx('Enter full name', 'أدخل اسمك')} /></label>
-          <label className={css.field}><span>{tx('Mobile number *', 'رقم الهاتف *')}</span><input placeholder="+20 10•••••••" /></label>
+        <div className={css.authStack}>
+          <div className={css.authFieldsGrid}>
+            <AuthField
+              label={tx('Full name *', 'الاسم الكامل *')}
+              placeholder={tx('Enter full name', 'أدخل اسمك')}
+              icon="user"
+              fieldStyle={fieldStyle}
+            />
+            <AuthField
+              label={tx('Mobile number *', 'رقم الهاتف *')}
+              type="tel"
+              placeholder="+20 10•••••••"
+              icon="phone"
+              fieldStyle={fieldStyle}
+            />
+          </div>
           <button type="button" className={css.btnPrimary}>{tx('Continue to delivery', 'المتابعة للتوصيل')}</button>
-          <small className={css.centerMuted}>{tx('Already have an account? Sign in', 'لديك حساب؟ تسجيل الدخول')}</small>
+          <small className={css.authHint}>{tx('Already have an account? Sign in', 'لديك حساب؟ تسجيل الدخول')}</small>
         </div>
       );
     }
     return (
-      <div className={css.stack}>
+      <div className={css.authStack}>
         <button type="button" className={css.btnPrimary}>{tx('Sign In', 'تسجيل الدخول')}</button>
         <button type="button" className={css.btnOutline}>{tx('Continue as Guest', 'المتابعة كزائر')}</button>
-        <small className={css.centerMuted}>{tx('No account needed for guest checkout.', 'لا يلزم إنشاء حساب للطلب كزائر.')}</small>
+        <small className={css.authHint}>{tx('No account needed for guest checkout.', 'لا يلزم إنشاء حساب للطلب كزائر.')}</small>
       </div>
     );
   }
 
   const m = t.loginMethod;
+  const isOtp = m === 'Mobile OTP';
+  const isEmail = m === 'Email & password';
   return (
-    <div className={css.stack}>
-      {(m === 'Both' || m === 'Mobile OTP' || m === 'Verification code' || m === 'Mobile & password') && (
-        <label className={css.field}>
-          <span>{tx('Mobile number', 'رقم الموبايل')}</span>
-          <input type="tel" placeholder="+20 | Enter mobile number" />
-        </label>
-      )}
-      {m === 'Email & password' && (
-        <label className={css.field}>
-          <span>{tx('Email address', 'البريد الإلكتروني')}</span>
-          <input type="email" placeholder="Enter email address" />
-        </label>
-      )}
-      {(m === 'Both' || m === 'Email & password' || m === 'Mobile & password' || m === 'Password') && (
-        <label className={css.field}>
-          <span>{tx('Password', 'كلمة المرور')}</span>
-          <input type="password" placeholder="••••••••" />
-        </label>
-      )}
-      {t.showRecoveryLinks && m !== 'Mobile OTP' && m !== 'Social login' && (
-        <small className={css.accentText}>{tx('Forgot password?', 'نسيت كلمة المرور؟')}</small>
+    <div className={css.authStack}>
+      <div className={css.authFieldsGrid}>
+        {isEmail ? (
+          <AuthField
+            label={tx('Email address', 'البريد الإلكتروني')}
+            type="email"
+            placeholder={tx('Enter email address', 'أدخل البريد الإلكتروني')}
+            icon="mail"
+            fieldStyle={fieldStyle}
+          />
+        ) : (
+          <AuthField
+            label={tx('Mobile number', 'رقم الموبايل')}
+            type="tel"
+            placeholder={tx('+20 | Enter mobile number', '+20 | أدخل رقم الموبايل')}
+            icon="phone"
+            fieldStyle={fieldStyle}
+          />
+        )}
+        {!isOtp && (
+          <AuthField
+            label={tx('Password', 'كلمة المرور')}
+            type="password"
+            placeholder="••••••••"
+            icon="lock"
+            fieldStyle={fieldStyle}
+          />
+        )}
+      </div>
+      {!isOtp && t.showRecoveryLinks && (
+        <small className={css.authRecoveryLink}>{tx('Forgot password?', 'نسيت كلمة المرور؟')}</small>
       )}
       <button type="button" className={css.btnPrimary}>
-        {m === 'Mobile OTP' || m === 'Verification code' ? tx('Send Code', 'إرسال الرمز') : tx('Sign In', 'تسجيل الدخول')}
+        {isOtp ? tx('Send Code', 'إرسال الرمز') : tx('Sign In', 'تسجيل الدخول')}
       </button>
-      {(m === 'Social login' || m === 'Both') && (
-        <div className={css.socialRow}>
-          <button type="button" className={css.btnOutline}>
-            {t.socialButtons !== 'Text' && 'G '}{t.socialButtons !== 'Icons' && tx('Google', 'جوجل')}
-          </button>
-          <button type="button" className={css.btnOutline}>
-            {t.socialButtons !== 'Text' && ' '}{t.socialButtons !== 'Icons' && tx('Apple', 'أبل')}
-          </button>
-        </div>
+      {!isOtp && (
+        <small className={css.authHint}>{tx('New customer? Create account', 'عميل جديد؟ إنشاء حساب')}</small>
       )}
-      <small className={css.centerMuted}>{tx('New customer? Create account', 'عميل جديد؟ إنشاء حساب')}</small>
     </div>
   );
 }
