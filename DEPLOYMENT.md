@@ -1,6 +1,6 @@
 # Deployment
 
-The shared .env supplies the default test URLs. Run npm run dev locally.
+For local setup, copy .env.example to .env to use the default test URLs, then run npm run dev. The .env file stays outside Git.
 Local authentication uses http://localhost:3000.
 
 On each customer deployment, set these variables on the build server or in
