@@ -18,3 +18,8 @@
 .root[data-preview-mobile=true][data-phone="Two columns"] .groups{grid-template-columns:repeat(2,minmax(0,1fr))}
 .root[data-preview-mobile=true][data-phone=Accordion] .groups section>:is(h2,ul){display:none}
 .root[data-preview-mobile=true][data-phone=Accordion] .groups details{display:block}
+
+.groups li > :is(a,span){display:inline-flex;align-items:center;gap:8px}
+.groups [data-footer-group=social] ul{display:flex;flex-wrap:wrap;gap:8px}
+.groups [data-footer-group=social] li > :is(a,span):has(svg){position:relative;border:1px solid currentColor;border-radius:50%;width:38px;height:38px;justify-content:center}
+.groups [data-footer-group=social] li > :is(a,span):has(svg) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

@@ -10,9 +10,10 @@ import Image from 'next/image';
 interface OrdersListProps {
   userId?: number | string;
   locale?: string;
+  layout?: 'Cards' | 'Table' | 'Compact list';
 }
 
-export function OrdersList({ userId, locale = 'ar' }: OrdersListProps) {
+export function OrdersList({ userId, locale = 'ar', layout }: OrdersListProps) {
   const {
     orders,
     loading,
@@ -130,7 +131,7 @@ export function OrdersList({ userId, locale = 'ar' }: OrdersListProps) {
 
   return (
     <>
-      <div className="space-y-4">
+      <div className="space-y-4" data-order-layout={layout}>
         {/* Orders List */}
         <AnimatePresence mode="popLayout">
           {orders.map((order, index) => {
@@ -149,7 +150,7 @@ export function OrdersList({ userId, locale = 'ar' }: OrdersListProps) {
                 className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200 hover:shadow-xl transition-shadow"
               >
                 {/* Order Header */}
-                <div className="p-6">
+                <div className={layout === 'Compact list' ? 'p-3' : layout === 'Table' ? 'p-4 md:grid md:grid-cols-2 md:gap-3' : 'p-6'}>
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">

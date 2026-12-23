@@ -19,18 +19,19 @@ import OTPVerification from './components/OTPVerification';
 import CompleteProfile from './components/CompleteProfile';
 
 interface SignInFormProps {
+    method?: 'Both' | 'Password' | 'Verification code';
     locale: string;
     t: any;
 }
 
-const SignInForm = memo(function SignInForm({ locale, t }: SignInFormProps) {
+const SignInForm = memo(function SignInForm({ locale, t, method = 'Both' }: SignInFormProps) {
     const router = useRouter();
     const destination = () => {
         const redirect = new URLSearchParams(location.search).get('redirect') || '';
         return redirect.startsWith('/'+locale+'/') && !redirect.includes('\\') ? redirect : '/'+locale;
     };
     const [step, setStep] = useState<AuthStep>('login');
-    const [loginMethod, setLoginMethod] = useState<'password' | 'otp' | null>(null);
+    const [loginMethod, setLoginMethod] = useState<'password' | 'otp' | null>(method === 'Password' ? 'password' : method === 'Verification code' ? 'otp' : null);
     const [userData, setUserData] = useState<LoginResponse['data'] | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -184,9 +185,10 @@ const SignInForm = memo(function SignInForm({ locale, t }: SignInFormProps) {
     }, [userData, locale, router]);
 
     const handleBack = useCallback(() => {
+        if (method !== 'Both') { router.push('/' + locale); return; }
         setLoginMethod(null);
         setError(null);
-    }, []);
+    }, [method, router, locale]);
 
     // Render based on current step
     if (step === 'login') {

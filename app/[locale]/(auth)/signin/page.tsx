@@ -1,3 +1,7 @@
+import {getBuilderPage} from '@/lib/get-listing';
+import {publishedAccount} from '@/components/shared/builders/accountModel.mjs';
+import {AccountLogin} from '@/components/shared/builders/AccountSurface';
+import PublishedDesignSync from '@/components/PublishedDesignSync';
 // app/[locale]/(auth)/signin/page.tsx
 import { Suspense } from 'react';
 import SignInForm from './SignInForm';
@@ -12,7 +16,9 @@ interface PageParams {
 
 export default async function SignInPage({ params }: PageParams) {
     const { locale } = await params;
-const dictionary = await getDictionary(locale);
+const [dictionary,page]=await Promise.all([getDictionary(locale),getBuilderPage('account')]);
+ const design=publishedAccount(page);
+ if(design)return <><PublishedDesignSync page="account" version={page?.version}/><AccountLogin design={design} locale={locale} title={dictionary.auth.welcomeBack} description={dictionary.auth.Signintocontinue}><Suspense><SignInForm locale={locale} t={dictionary.auth} method={design.loginMethod}/></Suspense></AccountLogin></>;
     return (
         <>
 

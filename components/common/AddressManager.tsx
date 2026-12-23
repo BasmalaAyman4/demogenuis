@@ -19,6 +19,7 @@ interface AddressManagerProps {
   loading?: boolean;
   isSubmitting?: boolean;
   mode?: 'select' | 'manage';
+  layout?: 'Cards' | 'List' | 'Accordion';
   title?: string;
   description?: string;
   showAddButton?: boolean;
@@ -42,6 +43,7 @@ export function AddressManager({
   loading = false,
   isSubmitting = false,
   mode = 'manage',
+  layout,
   title = 'Delivery Address',
   description,
   showAddButton = true,
@@ -155,13 +157,13 @@ export function AddressManager({
             </button>
           </motion.div>
         ) : (
-          <div className="space-y-3">
+          <div className={layout === 'Cards' ? 'grid gap-3 xl:grid-cols-2' : 'space-y-3'}>
             <AnimatePresence mode="popLayout">
               {addresses.map((address, index) => {
                 const isSelected = selectedAddress?.id === address.id;
                 const isClickable = isSelectMode;
 
-                return (
+                const card = (
                   <motion.div
                     key={address.id}
                     initial={{ opacity: 0, x: -20 }}
@@ -296,6 +298,8 @@ export function AddressManager({
                     </div>
                   </motion.div>
                 );
+                if (layout !== 'Accordion' || isSelectMode) return card;
+                return <details key={address.id} className="rounded-lg border p-3"><summary className="cursor-pointer">{address.streetName}</summary><div className="mt-3">{card}</div></details>;
               })}
             </AnimatePresence>
           </div>
