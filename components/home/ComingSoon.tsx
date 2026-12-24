@@ -7,12 +7,11 @@ import styles from './ComingSoon.module.css';
 interface ComingSoonProps {
   locale: string;
   storeName?: string;
-  logoUrl?: string;
 }
 
-export default function ComingSoon({ locale, storeName, logoUrl }: ComingSoonProps) {
+export default function ComingSoon({ locale, storeName }: ComingSoonProps) {
   const ar = locale === 'ar';
-  const clientLogo = existsSync(path.join(process.cwd(), 'public', 'logo.png')) ? '/logo.png' : logoUrl;
+  const clientLogo = existsSync(path.join(process.cwd(), 'public', 'logo.png')) ? '/logo.png' : null;
   const message = ar ? 'قريبًا' : 'Coming Soon';
 
   return (
@@ -30,7 +29,7 @@ export default function ComingSoon({ locale, storeName, logoUrl }: ComingSoonPro
         <div className={styles.brand}>
           {clientLogo ? (
             <Image src={clientLogo} width={150} height={10} alt={storeName || (ar ? 'شعار المتجر' : 'Store logo')} unoptimized />
-          ) : storeName ? <span>{storeName}</span> : null}
+          ) : null}
         </div>
         <h1 className={styles.title}>
           {ar ? <>الافتتاح<br />قريبًا!</> : <>Launching<br />Soon!</>}

@@ -23,9 +23,22 @@ export const footerSuggestions = {
 };
 
 
-export function configuredFooterItems(design, group, locale) {
+export function configuredFooterItems(design, group, locale, customPages = []) {
+  const picked = Array.isArray(design.customPages?.[group]) ? design.customPages[group] : [];
+  const pageMap = new Map((Array.isArray(customPages) ? customPages : []).map(p => [p.id, p]));
+  const customItems = picked.flatMap(entry => {
+    const meta = pageMap.get(entry?.id || entry);
+    const slug = meta?.slug || entry?.slug || '';
+    const url = slug && /^[a-z0-9-]+$/.test(slug) ? '/pages/' + slug : '';
+    const label = locale === 'ar'
+      ? (meta?.titleAr || entry?.titleAr || meta?.title || entry?.title || meta?.name || entry?.name || '')
+      : (meta?.title || entry?.title || meta?.name || entry?.name || '');
+    if (!url || !label) return [];
+    return [{ id: 'cp-' + (meta?.id || entry?.id || slug), url, label }];
+  });
   return [
     ...footerItems(design.groups?.[group]),
+    ...customItems,
     ...(footerSuggestions[group] || []).flatMap(([id,en,ar]) => {
       if (!Object.hasOwn(design.destinations || {},id)) return [];
       return [{id,url:'/'+en.toLowerCase().replaceAll(' ','-'),label:locale==='ar' ? ar : en}];

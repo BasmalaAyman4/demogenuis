@@ -5,7 +5,7 @@ import styles from './StoreFooter.module.css';
 const icons = {phone:Phone,whatsapp:MessageCircle,email:Mail,facebook:Facebook,instagram:Instagram,telegram:Send,'social-whatsapp':MessageCircle};
 const arabic = {links:'تسوق',contact:'تواصل معنا',social:'تابعنا',locations:'الفروع',services:'الخدمات',legal:'السياسات'};
 const orders = {Social:['social','links','contact'], 'Store locations':['locations','contact','links'], Services:['services','links','contact']};
-export default function StoreFooter({footer, locale='en', storeName='', mobile=false, preview=false}) {
+export default function StoreFooter({footer, locale='en', storeName='', mobile=false, preview=false, customPages=[]}) {
   const design = {...defaultFooter,...footer};
   if (!design.visible) return null;
   const ar = locale === 'ar';
@@ -17,7 +17,7 @@ export default function StoreFooter({footer, locale='en', storeName='', mobile=f
   };
   const logo = footerLink(design.logo);
   const keys = [...new Set([...(orders[design.layout] || []),...Object.keys(footerGroups)])].filter(key => key !== 'legal' || design.layout !== 'Compact');
-  const legal = design.layout==='Compact' ? configuredFooterItems(design,'legal',locale) : [];
+  const legal = design.layout==='Compact' ? configuredFooterItems(design,'legal',locale,customPages) : [];
   return <footer className={styles.root} dir={ar?'rtl':'ltr'} data-layout={design.layout === 'Newsletter' ? 'Classic' : design.layout} data-phone={design.mobile} data-preview-mobile={mobile}
     style={design.inherit ? undefined : {background:design.background,color:design.color}}>
     <div className={styles.inner}>
@@ -27,7 +27,7 @@ export default function StoreFooter({footer, locale='en', storeName='', mobile=f
           {design.description && <p>{design.description}</p>}
         </div>}
         <div className={styles.groups}>{keys.map(key => {
-          const items = configuredFooterItems(design,key,locale);
+          const items = configuredFooterItems(design,key,locale,customPages);
           if (!items.length) return null;
           const heading = ar ? arabic[key] : footerGroups[key];
           return <section key={key} data-footer-group={key}><h2>{heading}</h2><ul>{items.map(renderItem)}</ul>

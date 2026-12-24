@@ -1,5 +1,6 @@
 import launchLayout from './launch-layout.module.css';
 import StoreFooter from '@/components/shared/builders/StoreFooter';
+import {publishedCustomPages, pageKey as customPagesKey} from '@/components/shared/builders/customPageModel.mjs';
 import {publishedCommerce} from '@/components/shared/builders/commerceModel.mjs';
 import {getBuilderPage} from '@/lib/get-listing';
 import {SearchProvider} from '@/components/shared/builders/StoreSearch';
@@ -50,11 +51,12 @@ interface LayoutProps {
 
 export default async function RootLayout({ children, params }: LayoutProps) {
   const { locale } = await params;
-  const [dictionary, pageBuilder, cards, search,cart] = await Promise.all([
+  const [dictionary, pageBuilder, cards, search, cart, customPagesDoc] = await Promise.all([
     getDictionary(locale),
     getPageBuilderHome(),
-    getPageBuilderCards(),getBuilderPage('search'),getBuilderPage('cart'),
+    getPageBuilderCards(),getBuilderPage('search'),getBuilderPage('cart'),getBuilderPage(customPagesKey),
   ]);
+  const customPages = publishedCustomPages(customPagesDoc);
   const appearance = normalizeAppearance(pageBuilder?.content);
   const fontClass = locale === 'ar' ? noto.variable : nunito.variable;
 
@@ -74,7 +76,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
                 <main className={`${launchLayout.main} ${pageBuilder?.content.footer?.visible === true ? "flex-1" : "flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))]"}`}>
                   <CardLibrary homeCardId={pageBuilder?.content.cardTemplateId} library={cards?.library}>{children}</CardLibrary>
                 </main>
-                <div className={launchLayout.chrome}><StoreFooter footer={pageBuilder?.content.footer} locale={locale} storeName={pageBuilder?.content.header?.navbar?.storeName} /></div>
+                <div className={launchLayout.chrome}><StoreFooter footer={pageBuilder?.content.footer} locale={locale} storeName={pageBuilder?.content.header?.navbar?.storeName} customPages={customPages} /></div>
                 </SearchProvider>
                 <Toaster
                   position={locale === 'ar' ? 'top-left' : 'top-right'}

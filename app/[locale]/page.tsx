@@ -423,7 +423,7 @@ export default async function HomePage({ params }: PageParams) {
   const content = pageBuilder?.content;
   if (!content?.sections.length) {
     const brand = content?.header?.navbar;
-    return <ComingSoon locale={locale} storeName={brand?.storeName} logoUrl={brand?.logoUrl} />;
+    return <ComingSoon locale={locale} storeName={brand?.storeName} />;
   }
   const appearance = normalizeAppearance(content);
 
