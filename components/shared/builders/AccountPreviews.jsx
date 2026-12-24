@@ -3,7 +3,6 @@ import {
   User,
   MapPin,
   Package,
-  Heart,
   Award,
   Wallet,
   Ticket,
@@ -152,7 +151,7 @@ export function AccountDashboardView({ t, ar, catalog = [], onNavigate }) {
       >
         {[
           { label: tx('Orders', 'الطلبات'), val: '8', Icon: Package },
-          { label: tx('Wishlist', 'المفضلة'), val: '12', Icon: Heart },
+          { label: tx('Addresses', 'العناوين'), val: '2', Icon: MapPin },
           { label: tx('Reward points', 'نقاط الولاء'), val: '450', Icon: Award },
         ].map(({ label, val, Icon }) => (
           <div key={label} className={css.statCard}>
@@ -231,25 +230,6 @@ export function AccountDashboardView({ t, ar, catalog = [], onNavigate }) {
         <strong className={css.kpiLg}>{money(750, ar)}</strong>
       </div>
     ),
-    wishlistPreview: (
-      <div key="wishlistPreview" className={css.cardBox}>
-        <div className={css.cardHead}>
-          <strong>{tx('Wishlist Preview', 'المفضلة')}</strong>
-          <button type="button" className={css.linkBtn} onClick={() => onNavigate?.('wishlist')}>
-            {tx('Open', 'عرض')}
-          </button>
-        </div>
-        <div className={css.productMiniGrid}>
-          {items.slice(0, 3).map((p) => (
-            <div key={p.id} className={css.productMiniCard}>
-              <div className={css.productThumb}>{p.image ? <img src={p.image} alt="" /> : <Heart size={18} />}</div>
-              <b>{p.name}</b>
-              <small>{money(p.price, ar)}</small>
-            </div>
-          ))}
-        </div>
-      </div>
-    ),
     recommended: (
       <div key="recommended" className={css.cardBox}>
         <strong>{tx('Recommended For You', 'مقترح لك')}</strong>
@@ -266,7 +246,7 @@ export function AccountDashboardView({ t, ar, catalog = [], onNavigate }) {
     ),
     quickActions: (
       <div key="quickActions" className={css.quickGrid}>
-        {['orders', 'addresses', 'wishlist', 'support'].map((k) => (
+        {['orders', 'addresses', 'loyalty', 'support'].map((k) => (
           <button key={k} type="button" className={css.quickBtn} onClick={() => onNavigate?.(k)}>
             {accountTabs[k][ar ? 1 : 0]}
           </button>
@@ -307,12 +287,6 @@ export function AccountProfileView({ t, ar }) {
     email: 'ahmed@example.com',
     gender: tx('Not specified', 'غير محدد'),
     dob: '1994-05-12',
-    language: ar ? 'العربية' : 'English',
-    customerId: 'GS-C-1025',
-    memberSince: '12 Jan 2024',
-    membershipLevel: tx('Gold Member', 'عضو ذهبي'),
-    shoppingPrefs: tx('Casual, Linen', 'كاجوال، كتان'),
-    marketingPrefs: tx('Email & SMS offers', 'عروض البريد والرسائل'),
     customFields: tx('Preferred size: L', 'المقاس المفضل: L'),
   };
 
@@ -322,7 +296,6 @@ export function AccountProfileView({ t, ar }) {
       tx('Contact Information', 'بيانات التواصل'),
       tx('Account Security', 'أمان الحساب'),
       tx('Notification Preferences', 'تفضيلات الإشعارات'),
-      tx('Shopping Preferences', 'تفضيلات التسوق'),
     ];
     return (
       <div className={css.stack}>
@@ -352,25 +325,22 @@ export function AccountProfileView({ t, ar }) {
             )}
             <div className={css.flex1}>
               <strong>Ahmed Mohamed</strong>
-              <small className={css.mutedBlock}>{tx('Gold Member', 'عضو ذهبي')}</small>
+              <small className={css.mutedBlock}>+20 101 234 5678</small>
             </div>
             <button type="button" className={css.btnOutline}>{tx('Edit Profile', 'تعديل الملف')}</button>
           </div>
         </div>
-        {visibleFields.slice(0, 5).map(([key, label]) => {
-          const ro = ['customerId', 'memberSince', 'membershipLevel'].includes(key);
-          return (
+        {visibleFields.slice(0, 5).map(([key, label]) => (
             <div key={key} className={css.listCardRow}>
               <div>
                 <small className={css.mutedBlock}>{label.replace(/\s*\(.*\)/, '')}</small>
                 <strong>{sampleValues[key]}</strong>
               </div>
-              <span className={ro ? css.mutedBlock : css.accentText}>
-                {ro ? tx('Read only', 'للعرض فقط') : tx('Edit', 'تعديل')}
+              <span className={css.accentText}>
+                {tx('Edit', 'تعديل')}
               </span>
             </div>
-          );
-        })}
+        ))}
       </div>
     );
   }
@@ -390,15 +360,12 @@ export function AccountProfileView({ t, ar }) {
         </div>
       )}
       <div className={css.formGrid}>
-        {visibleFields.map(([key, label]) => {
-          const ro = ['customerId', 'memberSince', 'membershipLevel'].includes(key);
-          return (
+        {visibleFields.map(([key, label]) => (
             <label key={key} className={css.field}>
               <span>{label.replace(/\s*\(.*\)/, '')}</span>
-              <input type="text" readOnly={ro} defaultValue={sampleValues[key]} />
+              <input type="text" defaultValue={sampleValues[key]} />
             </label>
-          );
-        })}
+        ))}
       </div>
       <button type="button" className={css.btnPrimary}>{tx('Save Changes', 'حفظ التغييرات')}</button>
     </div>
@@ -787,18 +754,17 @@ export function AccountAdditionalView({ section, t, ar, catalog = [] }) {
     setTimeout(() => setCopied(''), 1600);
   };
 
-  if (section === 'wishlist' || section === 'recent') {
-    const layout = section === 'wishlist' ? t.wishlistLayout : t.recentLayout;
+  if (section === 'recent') {
+    const layout = t.recentLayout;
     return (
       <div className={css.stack}>
-        <h2>{section === 'wishlist' ? tx('My Wishlist', 'المفضلة') : tx('Recently Viewed', 'شوهد مؤخراً')}</h2>
+        <h2>{tx('Recently Viewed', 'شوهد مؤخراً')}</h2>
         <div className={css.productMiniGrid} data-layout={layout}>
           {products.map((p) => (
             <div key={p.id} className={css.cardBox}>
-              <div className={css.productThumb}>{p.image ? <img src={p.image} alt="" /> : <Heart size={20} />}</div>
+              <div className={css.productThumb}>{p.image ? <img src={p.image} alt="" /> : <Sparkles size={20} />}</div>
               <strong>{p.name}</strong>
               <small className={css.mutedBlock}>{money(p.price, ar)}</small>
-              {section === 'wishlist' && <button type="button" className={css.btnPrimarySm}>{tx('Add to Cart', 'أضف للسلة')}</button>}
             </div>
           ))}
         </div>

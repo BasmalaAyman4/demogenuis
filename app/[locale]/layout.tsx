@@ -1,3 +1,4 @@
+import launchLayout from './launch-layout.module.css';
 import StoreFooter from '@/components/shared/builders/StoreFooter';
 import {publishedCommerce} from '@/components/shared/builders/commerceModel.mjs';
 import {getBuilderPage} from '@/lib/get-listing';
@@ -58,7 +59,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
   const fontClass = locale === 'ar' ? noto.variable : nunito.variable;
 
   return (
-    <html lang={locale} className={fontClass} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+    <html lang={locale} className={`${fontClass} ${launchLayout.viewport}`} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
       <body cz-shortcut-listen="true" className={fontClass}>
         <SessionProvider>
           <PublishedDesignSync page="home" version={pageBuilder?.versionNo} />
@@ -68,12 +69,12 @@ export default async function RootLayout({ children, params }: LayoutProps) {
               <StoreThemeProvider appearance={appearance}>
                 <PublishedDesignSync page="search" version={search?.version}/>
                 <SearchProvider library={publishedSearch(search)}>
-                <Header locale={locale} dictionary={dictionary} />
+                <div className={launchLayout.chrome}><Header locale={locale} dictionary={dictionary} /></div>
                 <PublishedDesignSync page="productCard" version={cards?.version} />
-                <main className={pageBuilder?.content.footer?.visible === true ? "flex-1" : "flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))]"}>
+                <main className={`${launchLayout.main} ${pageBuilder?.content.footer?.visible === true ? "flex-1" : "flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))]"}`}>
                   <CardLibrary homeCardId={pageBuilder?.content.cardTemplateId} library={cards?.library}>{children}</CardLibrary>
                 </main>
-                <StoreFooter footer={pageBuilder?.content.footer} locale={locale} storeName={pageBuilder?.content.header?.navbar?.storeName} />
+                <div className={launchLayout.chrome}><StoreFooter footer={pageBuilder?.content.footer} locale={locale} storeName={pageBuilder?.content.header?.navbar?.storeName} /></div>
                 </SearchProvider>
                 <Toaster
                   position={locale === 'ar' ? 'top-left' : 'top-right'}

@@ -39,7 +39,6 @@ export const accountTabs = {
   profile: ['My profile', 'ملفي الشخصي'],
   orders: ['My orders', 'طلباتي'],
   addresses: ['My addresses', 'عناويني'],
-  wishlist: ['Wishlist', 'المفضلة'],
   saved: ['Saved for later', 'محفوظ للاحقاً'],
   recent: ['Recently viewed', 'شوهد مؤخراً'],
   loyalty: ['Rewards', 'نقاط الولاء'],
@@ -82,7 +81,6 @@ export const dashboardBlocks = [
   ['defaultAddress', 'Default address (DBB-06)'],
   ['loyaltySummary', 'Loyalty summary (DBB-07)'],
   ['walletSummary', 'Wallet summary (DBB-08)'],
-  ['wishlistPreview', 'Wishlist preview (DBB-09)'],
   ['recommended', 'Recommended products (DBB-10)'],
   ['quickActions', 'Quick actions (DBB-11)'],
   ['promoBanner', 'Promotional banner (DBB-12)'],
@@ -95,12 +93,6 @@ export const profileFields = [
   ['email', 'Email address (PF-F04)'],
   ['gender', 'Gender (PF-F05)'],
   ['dob', 'Date of birth (PF-F06)'],
-  ['language', 'Preferred language (PF-F07)'],
-  ['customerId', 'Customer ID (read-only · PF-F08)'],
-  ['memberSince', 'Member since (read-only · PF-F09)'],
-  ['membershipLevel', 'Membership level (read-only · PF-F10)'],
-  ['shoppingPrefs', 'Shopping preferences (PF-F11)'],
-  ['marketingPrefs', 'Marketing preferences (PF-F12)'],
   ['customFields', 'Custom fields (PF-F13)'],
 ];
 
@@ -192,7 +184,6 @@ export const orderActionsList = [
 ];
 
 export const additionalSectionTypes = [
-  ['wishlist', 'Wishlist (AS-01)'],
   ['saved', 'Saved for later (AS-02)'],
   ['recent', 'Recently viewed (AS-03)'],
   ['loyalty', 'Loyalty program (AS-04)'],
@@ -288,7 +279,6 @@ export const fields = {
   ],
   'Additional Sections': [
     ['additionalPosition', 'Default placement', ['Account navigation', 'Dashboard', 'Separate page']],
-    ['wishlistLayout', 'Wishlist layout (AS-01)', ['Grid', 'List', 'Compact']],
     ['recentLayout', 'Recently viewed layout (AS-03)', ['Grid', 'Carousel', 'Compact list']],
     ['loyaltyLayout', 'Loyalty layout (AS-04)', ['Membership card', 'Statistics dashboard', 'Compact summary']],
     ['couponsLayout', 'Coupons layout (AS-06)', ['Ticket', 'Card', 'List']],
@@ -333,11 +323,11 @@ function defaultFlags(list, offByDefault = []) {
 export function createSection(index = 0) {
   const i = presets[index] ? index : 0;
   const defaultTabs = [
-    ['overview', 'profile', 'orders', 'addresses', 'wishlist', 'loyalty', 'logout'],
+    ['overview', 'profile', 'orders', 'addresses', 'loyalty', 'logout'],
     ['overview', 'orders', 'profile', 'addresses'],
-    ['orders', 'profile', 'addresses', 'wishlist', 'loyalty', 'wallet', 'support', 'logout'],
-    ['overview', 'profile', 'orders', 'wishlist', 'recent', 'addresses', 'logout'],
-    ['overview', 'profile', 'orders', 'wishlist', 'preferences', 'coupons', 'logout'],
+    ['orders', 'profile', 'addresses', 'loyalty', 'wallet', 'support', 'logout'],
+    ['overview', 'profile', 'orders', 'recent', 'addresses', 'logout'],
+    ['overview', 'profile', 'orders', 'preferences', 'coupons', 'logout'],
     ['overview', 'loyalty', 'wallet', 'coupons', 'referral', 'orders', 'logout'],
     ['overview', 'orders', 'addresses', 'payments', 'returns', 'support', 'logout'],
     Object.keys(accountTabs),
@@ -437,7 +427,6 @@ export function createSection(index = 0) {
 
     // 06 Additional Sections
     additionalPosition: 'Account navigation',
-    wishlistLayout: 'Grid',
     recentLayout: 'Grid',
     loyaltyLayout: 'Membership card',
     couponsLayout: 'Ticket',
@@ -561,8 +550,8 @@ export function normalizeDesignContent(raw) {
     t.tabs = Array.isArray(row.tabs)
       ? [...new Set(row.tabs.filter((key) => Object.hasOwn(accountTabs, key)))]
       : t.tabs;
-    if (!t.tabs.some((key) => key !== 'wishlist' && key !== 'logout')) t.tabs.unshift('overview');
-    if (!t.tabs.includes(t.defaultTab)) t.defaultTab = t.tabs.find((k) => k !== 'wishlist' && k !== 'logout') || 'overview';
+    if (!t.tabs.some((key) => key !== 'logout')) t.tabs.unshift('overview');
+    if (!t.tabs.includes(t.defaultTab)) t.defaultTab = t.tabs.find((k) => k !== 'logout') || 'overview';
     const validDash = dashboardBlocks.map(([k]) => k);
     if (Array.isArray(row.dashOrder)) {
       const seen = row.dashOrder.filter((k) => validDash.includes(k));

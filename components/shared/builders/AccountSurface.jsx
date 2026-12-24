@@ -5,7 +5,6 @@ import {
   UserRound,
   MapPin,
   Package,
-  Heart,
   Bookmark,
   Clock,
   Award,
@@ -33,7 +32,6 @@ export const ACCOUNT_ICONS = {
   profile: UserRound,
   orders: Package,
   addresses: MapPin,
-  wishlist: Heart,
   saved: Bookmark,
   recent: Clock,
   loyalty: Award,
@@ -119,7 +117,7 @@ export function AccountSurface({
   const controlled = selectedTab !== undefined;
   const activeCandidate = controlled ? selectedTab : internalSelected;
   const defaultSafe = allowed.find((k) => k === safeDesign.defaultTab && k !== 'logout')
-    || allowed.find((k) => k !== 'wishlist' && k !== 'logout')
+    || allowed.find((k) => k !== 'logout')
     || allowed[0];
   const current = allowed.includes(activeCandidate) && activeCandidate !== 'logout'
     ? activeCandidate
@@ -170,13 +168,6 @@ export function AccountSurface({
         )}
       </>
     );
-    if (key === 'wishlist' && !preview) {
-      return (
-        <a key={key} href={`/${locale}/wishlist`} className={css.navItem} data-active={isActive}>
-          {content}
-        </a>
-      );
-    }
     return (
       <button
         key={key}

@@ -1,4 +1,5 @@
 // app/[locale]/page.tsx
+import ComingSoon from '@/components/home/ComingSoon';
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { serverApi } from '@/lib/server-fetch';
@@ -416,55 +417,21 @@ async function DynamicCategoryProductsSection({
   );
 }
 
-const defaultSections: PageBuilderSection[] = [
-  {
-    id: 'sec-banner',
-    type: 'banner',
-    visible: true,
-    settings: { title: 'Banner', layout: 'slider', background: '#ffffff', limit: 4 },
-    dataSource: { kind: 'api', ref: '/Home/homeBanners' },
-  },
-  {
-    id: 'sec-categories',
-    type: 'category',
-    visible: true,
-    settings: { title: 'Categories', layout: 'circles', background: '#ffffff' },
-    dataSource: { kind: 'api', ref: '/ItemTypes' },
-  },
-  {
-    id: 'sec-deals',
-    type: 'deals_of_day',
-    visible: true,
-    settings: { title: 'Deals of the Day', layout: 'grid', background: '#ffffff', limit: 4 },
-    dataSource: { kind: 'api', ref: '/HomeV2/DealsOfDay' },
-  },
-  {
-    id: 'sec-bestseller',
-    type: 'best_selling',
-    visible: true,
-    settings: { title: 'Best Selling', layout: 'grid', background: '#ffffff', limit: 4 },
-    dataSource: { kind: 'api', ref: '/HomeV2/bestSellerWithPagination' },
-  },
-  {
-    id: 'sec-arrived',
-    type: 'recently_arrived',
-    visible: true,
-    settings: { title: 'Arrived', layout: 'grid', background: '#ffffff', limit: 4 },
-    dataSource: { kind: 'api', ref: '/HomeV2/reacentlyAdded' },
-  },
-];
-
 export default async function HomePage({ params }: PageParams) {
   const { locale } = await params;
   const pageBuilder = await getPageBuilderHome();
-  const content = pageBuilder?.content || null;
+  const content = pageBuilder?.content;
+  if (!content?.sections.length) {
+    const brand = content?.header?.navbar;
+    return <ComingSoon locale={locale} storeName={brand?.storeName} logoUrl={brand?.logoUrl} />;
+  }
   const appearance = normalizeAppearance(content);
 
   if (appearance.languageMode !== 'both' && locale !== appearance.languageMode) {
     redirect(`/${appearance.languageMode}`);
   }
 
-  const allSections = content?.sections ?? defaultSections;
+  const allSections = content.sections;
 
   const visibleSections = allSections.filter((s) => s.visible !== false);
   // The API numbers banner sections, including hidden ones, independently of other section types.

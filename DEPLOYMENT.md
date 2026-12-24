@@ -19,3 +19,11 @@ privately for each running deployment. For standalone runtime Auth.js settings,
 set AUTH_URL to the same value as SITE_URL in the server environment.
 After changing a domain, rebuild and restart. Keep DNS, TLS and backend CORS
 aligned with the customer site.
+
+
+### Coming Soon branding
+
+Place the client logo at public/logo.png before starting the deployed server.
+For standalone deployments, use the public folder next to the standalone
+server.js. Restart after adding the file for the first time. Keep the filename
+the same for each client release. The Genius System logo ships with the app.

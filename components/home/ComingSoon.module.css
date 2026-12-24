@@ -1,0 +1,108 @@
+.screen {
+  height: 100dvh;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  color: #303027;
+  background-color: #efeddf;
+  background-image: radial-gradient(ellipse at center, #f9f7e940, #d8d4be33),
+    repeating-linear-gradient(117deg, #ffffff22 0 1px, #726d5310 1px 2px, transparent 2px 4px);
+}
+
+.band {
+  overflow: hidden;
+  border-bottom: 1px solid currentColor;
+  min-height: clamp(3.4rem, 7.5svh, 6rem);
+  display: flex;
+  align-items: center;
+  direction: ltr;
+}
+
+.credit {
+  border-top: 1px solid currentColor;
+  border-bottom: 0;
+}
+
+.track, .group, .group span {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.track {
+  animation: crawl 48s linear infinite;
+}
+
+.reverse {
+  animation-direction: reverse;
+  animation-duration: 55s;
+}
+
+.group span {
+  padding-inline: clamp(1rem, 2.2vw, 2rem);
+  gap: .65rem;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  font-size: clamp(.9rem, 2.15vw, 1.7rem);
+}
+
+.credit img {
+  width: auto;
+  height: clamp(1.5rem, 4svh, 2.25rem);
+  object-fit: contain;
+}
+
+.center {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  padding: 0 1rem;
+  min-height: 0;
+  text-align: center;
+  gap: clamp(.5rem, 3dvh, 1.75rem);
+}
+
+.brand {
+  align-self: end;
+  font-size: clamp(1rem, 2.5vw, 2rem);
+}
+
+
+
+.title {
+  margin: 0;
+  text-transform: uppercase;
+  font: 400 clamp(2rem, min(8.3vw, 13dvh), 8rem)/1.08 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.055em;
+}
+
+.screen:lang(ar) .title {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+
+.note {
+  align-self: start;
+  margin: 0;
+  text-transform: uppercase;
+  font-size: clamp(1rem, 2.6vw, 2rem);
+}
+
+@keyframes crawl {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track { animation: none; }
+}
+
+.credit .poweredBy {
+  padding: 0;
+  font-size: clamp(.75rem, 1.2vw, 1rem);
+  letter-spacing: .04em;
+  font-weight: 600;
+  text-transform: none;
+}

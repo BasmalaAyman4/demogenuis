@@ -1,0 +1,17 @@
+.chrome {
+  display: contents;
+}
+
+:global(body):has([data-coming-soon]) .chrome {
+  display: none;
+}
+
+:global(body):has([data-coming-soon]) .main {
+  padding-bottom: 0;
+}
+
+.viewport:has([data-coming-soon]),
+.viewport:has([data-coming-soon]) > :global(body) {
+  overflow: hidden;
+  margin: 0;
+}
