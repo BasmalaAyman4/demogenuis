@@ -29,7 +29,7 @@ export function configuredFooterItems(design, group, locale, customPages = []) {
   const customItems = picked.flatMap(entry => {
     const meta = pageMap.get(entry?.id || entry);
     const slug = meta?.slug || entry?.slug || '';
-    const url = slug && /^[a-z0-9-]+$/.test(slug) ? '/pages/' + slug : '';
+    const url = slug && /^[a-z0-9-]+$/.test(slug) ? '/' + slug : '';
     const label = locale === 'ar'
       ? (meta?.titleAr || entry?.titleAr || meta?.title || entry?.title || meta?.name || entry?.name || '')
       : (meta?.title || entry?.title || meta?.name || entry?.name || '');

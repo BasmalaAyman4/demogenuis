@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import CustomPageCollection from './CustomPageCollection';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUp,
   ArrowRight,
@@ -84,6 +85,7 @@ function SectionRenderer({
   ar,
   preview,
   catalog,
+  productBase, renderCard, locale,
   page,
   policyContent,
   isFirstRichText,
@@ -225,13 +227,6 @@ function SectionRenderer({
         if (policyContent && isFirstRichText) {
           return (
             <div className={css.richText} data-layout={section.layout} dir={policyContent.isArabic ? 'rtl' : undefined}>
-              <div className={css.policyMetaBadge}>
-                <ShieldCheck size={14} aria-hidden="true" />
-                <span>
-                  {policyContent.isArabic ? 'مرتبط بسياسات المتجر (API)' : 'Synced from Store Policies'}
-                  {policyContent.langName ? ` · ${policyContent.langName}` : ''}
-                </span>
-              </div>
               {policyContent.blocks?.length ? (
                 policyContent.blocks.map((blk, i) => {
                   if (blk.type === 'h') return <h3 key={i} className={css.policyHeading}>{blk.text}</h3>;
@@ -332,6 +327,9 @@ function SectionRenderer({
         );
 
       case 'product_collection':
+        if(renderCard) return <CustomPageCollection section={section} base={productBase} locale={locale} renderCard={renderCard}/>;
+        // Older standalone previews can still render the catalog preview.
+        // falls through
       case 'shop_the_look':
         return (
           <div className={section.type === 'shop_the_look' ? css.shopLook : undefined}>
@@ -666,13 +664,6 @@ function PolicyArticle({ policy, ar }) {
       <header className={css.sectionHeader} style={{ textAlign: 'start' }}>
         <h2>{policy.name}</h2>
       </header>
-      <div className={css.policyMetaBadge}>
-        <ShieldCheck size={14} aria-hidden="true" />
-        <span>
-          {policy.isArabic ? 'مرتبط بسياسات المتجر (API)' : 'Synced from Store Policies'}
-          {policy.langName ? ` · ${policy.langName}` : ''}
-        </span>
-      </div>
       <div className={css.policyBody}>
         {policy.blocks?.length ? (
           policy.blocks.map((blk, i) => {
@@ -700,6 +691,7 @@ export default function CustomPageSurface({
   state = 'Filled',
   formFeedbackDemo = '',
   catalog = [],
+  productBase = '', renderCard = undefined,
   policyContent = null,
   policyList = [],
   preview = false,
@@ -714,6 +706,13 @@ export default function CustomPageSurface({
   const [activeAnchor, setActiveAnchor] = useState('');
   const [feedbackMsg, setFeedbackMsg] = useState('');
   const [openPolicyIds, setOpenPolicyIds] = useState([]);
+
+  const rootRef = useRef(null);
+  useEffect(() => {
+    if (!preview || !selectedSectionId) return;
+    const element = rootRef.current?.querySelector('[data-selected="true"]');
+    element?.scrollIntoView({ block: 'nearest' });
+  }, [preview, selectedSectionId]);
 
   if (!page) return null;
 
@@ -747,7 +746,7 @@ export default function CustomPageSurface({
   const effectivePolicyDisplay = page.policyDisplayMode || 'switch';
 
   const isStandalone = page.layout === 'Standalone' || page.navMode === 'Standalone';
-  const showHeader = !isStandalone && page.headerMode !== 'Hidden';
+  const showHeader = !preview && !isStandalone && page.headerMode !== 'Hidden';
   const showFooter = !isStandalone && page.footerMode !== 'Hidden';
   const navSourceCount = isAllPoliciesMode ? policyList.length : visibleSections.length;
   // Mutual exclusivity: horizontal (Section/Anchor) hides vertical Sidebar and vice versa.
@@ -804,9 +803,7 @@ export default function CustomPageSurface({
     return null;
   };
 
-  const navItems = isAllPoliciesMode
-    ? policyList.map((p) => ({ id: p.id, label: p.name }))
-    : visibleSections.map((s) => ({
+  const sectionItems = visibleSections.map((s) => ({
         id: s.id,
         label:
           policyContent && s.id === firstRichTextId && policyContent.name
@@ -815,6 +812,13 @@ export default function CustomPageSurface({
               ? s.titleAr
               : s.title || s.type,
       }));
+  const navItems = isAllPoliciesMode ? [...policyList.map(p => ({id:p.id,label:p.name})), ...sectionItems] : sectionItems;
+  const menuLabel = item => {
+    const icons = [ShieldCheck, Truck, Star];
+    const Icon = icons[policyList.findIndex(policy => policy.id === item.id)] || FileQuestion;
+    const mode = String(page.menuStyle).toLowerCase();
+    return <span style={{display:"inline-flex",alignItems:"center",gap:8}}>{mode !== "text" && <Icon size={16} aria-hidden="true"/>}{mode !== "icons" && item.label}</span>;
+  };
 
   const currentNavId = navItems.some((item) => item.id === activeAnchor)
     ? activeAnchor
@@ -822,10 +826,8 @@ export default function CustomPageSurface({
 
   const jumpTo = (id) => {
     setActiveAnchor(id);
-    if (!isAllPoliciesMode || effectivePolicyDisplay === 'stack') {
-      if (page.smoothScroll) {
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+    if (sectionItems.some(item => item.id === id) || !isAllPoliciesMode || effectivePolicyDisplay === 'stack') {
+      document.getElementById(id)?.scrollIntoView({ behavior: page.smoothScroll ? 'smooth' : 'auto', block: 'start' });
     } else if (effectivePolicyDisplay === 'accordion') {
       setOpenPolicyIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
     }
@@ -841,9 +843,10 @@ export default function CustomPageSurface({
             type="button"
             data-active={currentNavId === item.id || undefined}
             data-active-style={page.activeStyle}
+            aria-label={item.label}
             onClick={() => jumpTo(item.id)}
           >
-            {item.label}
+            {menuLabel(item)}
           </button>
         ))}
       </nav>
@@ -852,6 +855,7 @@ export default function CustomPageSurface({
 
   return (
     <div
+      ref={rootRef}
       className={css.root}
       dir={ar ? 'rtl' : 'ltr'}
       data-mode={mode}
@@ -893,9 +897,10 @@ export default function CustomPageSurface({
               type="button"
               data-active={currentNavId === item.id || undefined}
               data-active-style={page.activeStyle}
-              onClick={() => jumpTo(item.id)}
+              aria-label={item.label}
+            onClick={() => jumpTo(item.id)}
             >
-              {item.label}
+              {menuLabel(item)}
             </button>
           ))}
         </nav>
@@ -955,7 +960,7 @@ export default function CustomPageSurface({
           <div className={css.bodyShell} data-sidebar={showSidebar ? (page.sidebarPosition === 'Right' ? 'right' : 'left') : undefined} data-split={page.layout === 'Split' || undefined}>
             {showSidebar && page.sidebarPosition !== 'Right' && sidebar}
             <div className={css.sectionsFlow} style={{ gap: `${page.sectionGap ?? 24}px` }}>
-              {isAllPoliciesMode ? (
+              {isAllPoliciesMode && (
                 effectivePolicyDisplay === 'accordion' ? (
                   <div className={css.faqList}>
                     {policyList.map((policy, idx) => {
@@ -1002,7 +1007,8 @@ export default function CustomPageSurface({
                     );
                   })()
                 )
-              ) : visibleSections.length ? (
+              )}
+              {visibleSections.length ? (
                 visibleSections.map((sec) => (
                   <SectionRenderer
                     key={sec.id}
@@ -1010,6 +1016,7 @@ export default function CustomPageSurface({
                     ar={ar}
                     preview={preview}
                     catalog={catalog}
+                    productBase={productBase} renderCard={renderCard} locale={locale}
                     page={page}
                     policyContent={policyContent}
                     isFirstRichText={sec.id === firstRichTextId}
@@ -1018,7 +1025,7 @@ export default function CustomPageSurface({
                     onDemoSubmit={(msg) => setFeedbackMsg(msg)}
                   />
                 ))
-              ) : (
+              ) : !isAllPoliciesMode && (
                 <div className={css.stateBox}>
                   <Info size={28} aria-hidden="true" />
                   <h3>{ar ? 'صفحة فارغة' : 'Empty page canvas'}</h3>

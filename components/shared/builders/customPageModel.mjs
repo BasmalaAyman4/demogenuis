@@ -1,3 +1,8 @@
+export const collectionFeeds = {
+  arrivals: { label:'New arrivals', endpoint:'reacentlyArrive' },
+  best: { label:'Best sellers', endpoint:'bestSellerr' },
+  deals: { label:'Deals of the day', endpoint:'dealOfDay' },
+};
 export const pageKey = 'customPages';
 
 export const pageTypes = [
@@ -288,6 +293,9 @@ export const templateCatalog = [
   { id: 'CPT-17', name: 'Fashion Lookbook', nameAr: 'لوك بوك الأزياء', category: 'Catalog', pageType: 'Lookbook', layout: 'Editorial', slug: 'lookbook', sections: ['image_gallery', 'shop_the_look'], desc: 'Gallery / Shop the Look' },
   { id: 'CPT-18', name: 'Size Guide', nameAr: 'دليل المقاسات', category: 'Catalog', pageType: 'Size Guide', layout: 'Boxed', slug: 'size-guide', sections: ['size_table', 'image_with_text'], desc: 'Tables / Images' },
   { id: 'CPT-19', name: 'Product Showcase', nameAr: 'عرض المنتجات', category: 'Catalog', pageType: 'Landing Page', layout: 'Full Width', slug: 'product-showcase', sections: ['categories', 'featured_product', 'product_collection'], desc: 'Categories / Featured Products' },
+  { id:'CPT-21', name:'New arrivals', nameAr:'وصل حديثًا', category:'Catalog', pageType:'Landing Page', layout:'Full Width', slug:'new-arrivals', feed:'arrivals', sections:['product_collection'], desc:'Latest products' },
+  { id:'CPT-22', name:'Best sellers', nameAr:'الأكثر مبيعًا', category:'Catalog', pageType:'Landing Page', layout:'Full Width', slug:'best-sellers', feed:'best', sections:['product_collection'], desc:'Popular products' },
+  { id:'CPT-23', name:'Deals of the day', nameAr:'عروض اليوم', category:'Catalog', pageType:'Landing Page', layout:'Full Width', slug:'deals-of-the-day', feed:'deals', sections:['product_collection'], desc:'Current offers' },
   { id: 'CPT-20', name: 'Blank Page', nameAr: 'صفحة فارغة', category: 'Company', pageType: 'Blank Page', layout: 'Boxed', slug: 'custom-page', sections: [], desc: 'Empty canvas ready to build' },
 ];
 
@@ -547,7 +555,9 @@ export function createSection(index = 0) {
     accent: '#60378c',
     background: '#ffffff',
     textColor: '#261e31',
-    sections: tpl.sections.map((type) => createPageSection(type)),
+    sections: tpl.sections.map(type => createPageSection(type, tpl.feed ? {
+      collectionSource:'api', collectionFeed:tpl.feed, title:tpl.name, titleAr:tpl.nameAr, subtitle:'', subtitleAr:'',
+    } : {})),
     tablet: {},
     mobile: {},
   };
@@ -677,5 +687,16 @@ export function findPublishedCustomPage(raw, slug) {
 
 export function pageRoute(slug) {
   const clean = slugify(slug);
-  return clean ? `/pages/${clean}` : '';
+  return clean ? `/${clean}` : '';
+}
+
+export function withPublishedPolicies(page, rows) {
+  if (page.policyMode === 'none') return { ...page, publishedPolicies: undefined };
+  if (!rows?.length) return page;
+  const forLocale = locale => {
+    const list = groupPoliciesByCode(rows, locale);
+    const row = findPolicyForPage(rows, page, locale);
+    return { list, selected: list.find(policy => policy.code === String(row?.privacyCode)) || null };
+  };
+  return { ...page, publishedPolicies: { en: forLocale('en'), ar: forLocale('ar') } };
 }
