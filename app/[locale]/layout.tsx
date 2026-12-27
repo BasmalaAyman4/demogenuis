@@ -1,5 +1,7 @@
 import launchLayout from './launch-layout.module.css';
 import StoreFooter from '@/components/shared/builders/StoreFooter';
+import PopupHost from '@/components/shared/builders/PopupHost';
+import {publishedPopups, pageKey as popupsKey} from '@/components/shared/builders/popupModel.mjs';
 import {publishedCustomPages, pageKey as customPagesKey} from '@/components/shared/builders/customPageModel.mjs';
 import {publishedCommerce} from '@/components/shared/builders/commerceModel.mjs';
 import {getBuilderPage} from '@/lib/get-listing';
@@ -51,12 +53,13 @@ interface LayoutProps {
 
 export default async function RootLayout({ children, params }: LayoutProps) {
   const { locale } = await params;
-  const [dictionary, pageBuilder, cards, search, cart, customPagesDoc] = await Promise.all([
+  const [dictionary, pageBuilder, cards, search, cart, customPagesDoc, popupsDoc] = await Promise.all([
     getDictionary(locale),
     getPageBuilderHome(),
-    getPageBuilderCards(),getBuilderPage('search'),getBuilderPage('cart'),getBuilderPage(customPagesKey),
+    getPageBuilderCards(),getBuilderPage('search'),getBuilderPage('cart'),getBuilderPage(customPagesKey),getBuilderPage(popupsKey),
   ]);
   const customPages = publishedCustomPages(customPagesDoc);
+  const popups = publishedPopups(popupsDoc);
   const appearance = normalizeAppearance(pageBuilder?.content);
   const fontClass = locale === 'ar' ? noto.variable : nunito.variable;
 
@@ -77,6 +80,8 @@ export default async function RootLayout({ children, params }: LayoutProps) {
                   <CardLibrary homeCardId={pageBuilder?.content.cardTemplateId} library={cards?.library}>{children}</CardLibrary>
                 </main>
                 <div className={launchLayout.chrome}><StoreFooter footer={pageBuilder?.content.footer} locale={locale} storeName={pageBuilder?.content.header?.navbar?.storeName} customPages={customPages} /></div>
+                <PublishedDesignSync page={popupsKey} version={popupsDoc?.version} />
+                <PopupHost popups={popups} locale={locale} storeName={pageBuilder?.content.header?.navbar?.storeName || ''} />
                 </SearchProvider>
                 <Toaster
                   position={locale === 'ar' ? 'top-left' : 'top-right'}
