@@ -12,8 +12,7 @@ import PublishedDesignSync from '@/components/PublishedDesignSync';
 import type { Metadata } from 'next';
 import SessionProvider from '@/components/SessionProvider';
 import './global.css';
-import { Nunito } from 'next/font/google';
-import { Noto_Sans_Arabic } from 'next/font/google';
+import { Nunito, Noto_Sans_Arabic, Inter, Cormorant, Barlow } from 'next/font/google';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { Header } from '@/components/header/header';
 import { StoreThemeProvider } from '@/components/theme/StoreThemeProvider';
@@ -41,6 +40,30 @@ const noto = Noto_Sans_Arabic({
   adjustFontFallback: true,
 });
 
+const gsSans = Inter({
+  weight: ['400', '700'],
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-gs-sans',
+});
+
+const gsSerif = Cormorant({
+  weight: ['400', '700'],
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-gs-serif',
+});
+
+const gsDisplay = Barlow({
+  weight: ['400', '700'],
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-gs-display',
+});
+
 export const metadata: Metadata = {
   title: 'ENTRY - E-commerce Store',
   description: 'Modern e-commerce store with Next.js 15',
@@ -61,7 +84,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
   const customPages = publishedCustomPages(customPagesDoc);
   const popups = publishedPopups(popupsDoc);
   const appearance = normalizeAppearance(pageBuilder?.content);
-  const fontClass = locale === 'ar' ? noto.variable : nunito.variable;
+  const fontClass = `${locale === 'ar' ? noto.variable : nunito.variable} ${gsSans.variable} ${gsSerif.variable} ${gsDisplay.variable}`;
 
   return (
     <html lang={locale} className={`${fontClass} ${launchLayout.viewport}`} dir={locale === 'ar' ? 'rtl' : 'ltr'}>

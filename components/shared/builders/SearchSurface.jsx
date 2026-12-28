@@ -125,10 +125,10 @@ export default function SearchSurface({
       setValue('');
     }
   }
-  function visit(path) {
-    if (!preview) {
+  function visit(path, product) {
+    if (!preview || onVisit) {
       close();
-      onVisit?.(path);
+      onVisit?.(path, product);
     }
   }
   const match = (s) => String(s).toLowerCase().includes(term.toLowerCase());
@@ -173,7 +173,7 @@ export default function SearchSurface({
         type="button"
         className={css.product}
         data-card={t.card}
-        onClick={() => visit('/product/' + encodeURIComponent(p.itemCode))}
+        onClick={() => visit('/product/' + encodeURIComponent(p.itemCode), p)}
       >
         {t.image && p.mainPic && <img src={p.mainPic} alt="" />}
         <span>

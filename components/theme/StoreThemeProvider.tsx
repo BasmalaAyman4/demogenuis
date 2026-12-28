@@ -1,5 +1,8 @@
 'use client';
 
+import { styleAttributes, styleVariables } from '@/components/shared/builders/styleProfile.mjs';
+import '@/components/shared/builders/gs-visual-profile.css';
+
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import {
   contrastText,
@@ -86,20 +89,22 @@ export function StoreThemeProvider({ appearance, children }: StoreThemeProviderP
     [appearance, mode, palette, onAccent]
   );
 
-  const cssVars = {
+  const cssVars: React.CSSProperties & Record<`--${string}`, string | undefined> = {
+    ...styleVariables(appearance.styleProfile),
     '--accent': palette.primary,
     '--site-primary': palette.primary,
     '--site-secondary': palette.secondary,
     '--site-bg': palette.background,
     '--site-text': palette.text,
     '--on-accent': onAccent,
-    backgroundColor: appearance.usePaletteEverywhere ? palette.background : undefined,
-    color: appearance.usePaletteEverywhere ? palette.text : undefined,
-  } as React.CSSProperties;
+    backgroundColor: (appearance.usePaletteEverywhere || appearance.styleProfile) ? palette.background : undefined,
+    color: (appearance.usePaletteEverywhere || appearance.styleProfile) ? palette.text : undefined,
+  };
 
   return (
     <StoreThemeContext.Provider value={value}>
       <div
+        {...styleAttributes(appearance.styleProfile)}
         data-color-mode={mode}
         style={cssVars}
         className="min-h-screen flex flex-col transition-colors duration-200"

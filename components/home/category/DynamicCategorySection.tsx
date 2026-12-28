@@ -144,7 +144,7 @@ export function DynamicCategorySection({
   return (
     <div className={isEditorial ? 'w-full' : 'container mx-auto px-4 py-8'}>
       {title && (
-        <h2
+        <h2 data-gs-section-heading=""
           dir="auto"
           className={`font-bold text-center ${
             isEditorial ? 'p-[18px] md:p-6 text-xl tracking-[-0.5px]' : 'text-2xl md:text-3xl mb-6'
@@ -203,7 +203,7 @@ export function DynamicCategorySection({
             '--category-mobile-columns': Math.min(2, categories.length),
             '--category-columns': Math.min(4, categories.length),
           } as React.CSSProperties}
-          className={`grid grid-cols-[repeat(var(--category-mobile-columns),minmax(0,1fr))] md:grid-cols-[repeat(var(--category-columns),minmax(0,1fr))] ${
+          data-gs-category-grid="" className={`grid grid-cols-[repeat(var(--category-mobile-columns),minmax(0,1fr))] md:grid-cols-[repeat(var(--category-columns),minmax(0,1fr))] ${
             isEditorial ? 'gap-[1px]' : 'gap-4 md:gap-6'
           }`}
         >

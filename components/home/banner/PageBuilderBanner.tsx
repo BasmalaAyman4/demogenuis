@@ -74,6 +74,7 @@ function LookBanner({
       <div className={styles.lookHero}>
         {item.image && !failed ? (
           <img
+            data-template-art={item.id.startsWith("template-") ? "" : undefined}
             src={item.image}
             alt={heading}
             loading={eager ? 'eager' : 'lazy'}
@@ -208,10 +209,11 @@ function BannerVisual({
 
   if (isSplit) {
     return (
-      <article className={styles.splitBanner}>
+      <article data-gs-split-banner="" className={styles.splitBanner}>
         {imgEl}
         <div
           className={styles.splitBannerContent}
+          data-gs-banner-copy=""
           dir="auto"
           style={{
             backgroundColor: settings.contentBackground || '#f3eee7',
@@ -225,6 +227,7 @@ function BannerVisual({
               href={item.href}
               isExternal={item.isExternal}
               className={styles.bannerButton}
+              data-gs-action=""
             >
               {item.buttonLabel || defaultCta}
             </BannerLink>
@@ -451,7 +454,7 @@ function RegionSlider({
 
   return (
     <div
-      className={styles.multiBannerRegion}
+      data-gs-banner-region="" className={styles.multiBannerRegion}
       role="group"
       aria-label={region.label}
       style={

@@ -46,7 +46,7 @@ export function DynamicProductSection({
     <div className="container mx-auto px-4 py-10">
       <div className="flex items-center justify-between gap-4 mb-8">
         {title ? (
-          <h2 dir="auto" className="text-2xl md:text-3xl font-bold flex-1 text-center">
+          <h2 data-gs-section-heading="" dir="auto" className="text-2xl md:text-3xl font-bold flex-1 text-center">
             {title}
           </h2>
         ) : (
@@ -111,7 +111,7 @@ export function DynamicProductSection({
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+        <div data-gs-product-grid="" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
           {products.map((product, index) => (
             <ProductCard cardTemplateId={cardTemplateId}
               key={product.id}

@@ -1,8 +1,8 @@
 .root {
-  --cp-accent: #60378c;
-  --cp-bg: #ffffff;
+  --cp-accent: var(--site-primary, #60378c);
+  --cp-bg: var(--site-bg, #ffffff);
   --cp-surface: #faf8fd;
-  --cp-text: #261e31;
+  --cp-text: var(--site-text, #261e31);
   --cp-muted: #6c627a;
   --cp-line: #e4dfec;
   position: relative;

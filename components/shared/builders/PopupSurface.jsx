@@ -50,7 +50,7 @@ export default function PopupSurface({
   const effectiveTeaser = (ar && popup.teaserTextAr) ? popup.teaserTextAr : (popup.teaserText || effectiveCta);
   const showOverlayBar = popup.showImageOverlay !== false;
   const firstHeadingIdx = blockList.findIndex((b) => b.type === 'heading' && b.visible);
-  const isImageMiddle = popup.internalLayout === 'Image Middle' && !isBar && !isTeaser && !stateBody;
+  const isImageMiddle = popup.internalLayout === 'Image Middle' && !isBar && !isTeaser && activeState === 'Ready';
   const topBlocks = isImageMiddle && firstHeadingIdx >= 0 ? blockList.slice(0, firstHeadingIdx + 1) : [];
   const bottomBlocks = isImageMiddle && firstHeadingIdx >= 0 ? blockList.slice(firstHeadingIdx + 1) : blockList;
 

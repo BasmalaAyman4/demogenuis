@@ -1,3 +1,5 @@
+import { normalizeStyleProfile } from '@/components/shared/builders/styleProfile.mjs';
+
 export interface ColorPalette {
   primary: string;
   secondary: string;
@@ -6,6 +8,7 @@ export interface ColorPalette {
 }
 
 export interface AppearanceConfig {
+  styleProfile?: Record<string, string | number>;
   languageMode: 'ar' | 'en' | 'both';
   defaultLanguage: 'ar' | 'en';
   requireLoginToAddToCart: boolean;
@@ -118,6 +121,7 @@ export interface PageBuilderSectionSettings extends Omit<BannerRegionSettings, '
 }
 
 export interface PageBuilderSection {
+  bannerKey?: string;
   id: string;
   type: string;
   visible?: boolean;
@@ -254,6 +258,7 @@ export function normalizeAppearance(content?: PageBuilderContent | null): Appear
   }
 
   return {
+    styleProfile: normalizeStyleProfile(raw.styleProfile),
     languageMode: raw.languageMode && ['ar', 'en', 'both'].includes(raw.languageMode)
       ? raw.languageMode
       : defaults.languageMode,
@@ -366,6 +371,8 @@ export function regionsOf(node?: BannerLayoutNode | null): BannerRegionNode[] {
 }
 
 export function bannerSectionKey(sectionId: string, allSections: PageBuilderSection[]): string {
+  const customKey = allSections.find(section => section.id === sectionId)?.bannerKey;
+  if (customKey) return customKey;
   const index = allSections
     .filter((section) => section.type === 'banner')
     .findIndex((section) => section.id === sectionId);

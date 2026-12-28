@@ -5,7 +5,7 @@ import styles from './StoreFooter.module.css';
 const icons = {phone:Phone,whatsapp:MessageCircle,email:Mail,facebook:Facebook,instagram:Instagram,telegram:Send,'social-whatsapp':MessageCircle};
 const arabic = {links:'تسوق',contact:'تواصل معنا',social:'تابعنا',locations:'الفروع',services:'الخدمات',legal:'السياسات'};
 const orders = {Social:['social','links','contact'], 'Store locations':['locations','contact','links'], Services:['services','links','contact']};
-export default function StoreFooter({footer, locale='en', storeName='', mobile=false, preview=false, customPages=[]}) {
+export default function StoreFooter({footer, locale='en', storeName='', mobile=false, preview=false, customPages=[], onNavigate}) {
   const design = {...defaultFooter,...footer};
   if (!design.visible) return null;
   const ar = locale === 'ar';
@@ -13,7 +13,7 @@ export default function StoreFooter({footer, locale='en', storeName='', mobile=f
   const renderItem = ({id,label,url}, index) => {
     const Icon = icons[id];
     const content = <>{Icon && <Icon aria-hidden="true" size={17}/>}<span>{label}</span></>;
-    return <li key={id || index}>{url && !preview ? <a href={href(url)}>{content}</a> : <span>{content}</span>}</li>;
+    return <li key={id || index}>{url && (!preview || onNavigate) ? <a href={href(url)} onClick={onNavigate ? event => { event.preventDefault(); onNavigate(url); } : undefined}>{content}</a> : <span>{content}</span>}</li>;
   };
   const logo = footerLink(design.logo);
   const keys = [...new Set([...(orders[design.layout] || []),...Object.keys(footerGroups)])].filter(key => key !== 'legal' || design.layout !== 'Compact');

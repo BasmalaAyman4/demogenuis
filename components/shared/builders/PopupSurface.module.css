@@ -1,8 +1,8 @@
 .stage {
-  --pp-accent: #60378c;
-  --pp-bg: #ffffff;
+  --pp-accent: var(--site-primary, #60378c);
+  --pp-bg: var(--site-bg, #ffffff);
   --pp-surface: #faf8fd;
-  --pp-text: #261e31;
+  --pp-text: var(--site-text, #261e31);
   --pp-muted: #6c627a;
   --pp-line: #e4dfec;
   position: relative;
@@ -92,10 +92,10 @@
 /* Backdrop positioning (preview + live) */
 .backdrop,
 .liveBackdrop {
-  --pp-accent: #60378c;
-  --pp-bg: #ffffff;
+  --pp-accent: var(--site-primary, #60378c);
+  --pp-bg: var(--site-bg, #ffffff);
   --pp-surface: #faf8fd;
-  --pp-text: #261e31;
+  --pp-text: var(--site-text, #261e31);
   --pp-muted: #6c627a;
   --pp-line: #e4dfec;
   inset: 0;

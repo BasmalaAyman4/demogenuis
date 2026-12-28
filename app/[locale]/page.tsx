@@ -1,3 +1,5 @@
+import { styleAttributes, styleVariables } from '@/components/shared/builders/styleProfile.mjs';
+import '@/components/shared/builders/gs-visual-profile.css';
 // app/[locale]/page.tsx
 import ComingSoon from '@/components/home/ComingSoon';
 import { Suspense } from 'react';
@@ -5,6 +7,7 @@ import { redirect } from 'next/navigation';
 import { serverApi } from '@/lib/server-fetch';
 import {
   getPageBuilderHome,
+  bannerSectionKey,
   normalizeAppearance,
   normalizeLegacyHomeBanners,
   normalizeSectionBanners,
@@ -183,7 +186,8 @@ async function DynamicBannerSection({
 
   return (
     <section
-      style={sectionStyle(section, usePaletteEverywhere)}
+      style={sectionStyle(section, usePaletteEverywhere)} data-gs-section={section.type === "banner" ? undefined : ""}
+      data-gs-banner-kind={section.settings?.presentation}
       aria-label={section.settings?.title || 'Banner'}
     >
       <PageBuilderBanner section={section} banners={banners} locale={locale} eager={eager} />
@@ -214,7 +218,7 @@ async function DynamicCategoryWrapper({
   return (
     <section
       id="categories"
-      style={sectionStyle(section, usePaletteEverywhere)}
+      style={sectionStyle(section, usePaletteEverywhere)} data-gs-section={section.type === "banner" ? undefined : ""}
       aria-label={section.settings?.title || 'Categories'}
     >
       <DynamicCategorySection
@@ -245,7 +249,7 @@ async function DynamicDealsSection({
     const endDate = new Date();
     endDate.setDate(endDate.getDate() + 30);
     return (
-      <section style={sectionStyle(section, usePaletteEverywhere)}>
+      <section style={sectionStyle(section, usePaletteEverywhere)} data-gs-section={section.type === "banner" ? undefined : ""}>
         <DealsBanner locale={locale} endDate={endDate.toISOString()} />
       </section>
     );
@@ -268,7 +272,7 @@ async function DynamicDealsSection({
   const products = rawList.slice(0, limit).map(normalizeProduct);
 
   return (
-    <section style={sectionStyle(section, usePaletteEverywhere)}>
+    <section style={sectionStyle(section, usePaletteEverywhere)} data-gs-section={section.type === "banner" ? undefined : ""}>
       <DynamicProductSection
         cardTemplateId={section.settings?.cardTemplateId}
         title={title}
@@ -303,7 +307,7 @@ async function DynamicBestSellingSection({
 
   if (Array.isArray(res.data?.data) && res.data.data[0]?.categoryId && res.data.data[0]?.item) {
     return (
-      <section style={sectionStyle(section, usePaletteEverywhere)}>
+      <section style={sectionStyle(section, usePaletteEverywhere)} data-gs-section={section.type === "banner" ? undefined : ""}>
         <BestSellingProducts categories={res.data.data} locale={locale} />
       </section>
     );
@@ -316,7 +320,7 @@ async function DynamicBestSellingSection({
   const products = rawList.slice(0, limit).map(normalizeProduct);
 
   return (
-    <section style={sectionStyle(section, usePaletteEverywhere)}>
+    <section style={sectionStyle(section, usePaletteEverywhere)} data-gs-section={section.type === "banner" ? undefined : ""}>
       <DynamicProductSection
         cardTemplateId={section.settings?.cardTemplateId}
         title={title}
@@ -356,7 +360,7 @@ async function DynamicRecentlyArrivedSection({
   const products = rawList.slice(0, limit).map(normalizeProduct);
 
   return (
-    <section style={sectionStyle(section, usePaletteEverywhere)}>
+    <section style={sectionStyle(section, usePaletteEverywhere)} data-gs-section={section.type === "banner" ? undefined : ""}>
       <DynamicProductSection
         cardTemplateId={section.settings?.cardTemplateId}
         title={title}
@@ -402,7 +406,7 @@ async function DynamicCategoryProductsSection({
   const title = match.categoryName || section.settings?.title;
 
   return (
-    <section style={sectionStyle(section, usePaletteEverywhere)}>
+    <section style={sectionStyle(section, usePaletteEverywhere)} data-gs-section={section.type === "banner" ? undefined : ""}>
       <DynamicProductSection
         cardTemplateId={section.settings?.cardTemplateId}
         title={title}
@@ -434,10 +438,6 @@ export default async function HomePage({ params }: PageParams) {
   const allSections = content.sections;
 
   const visibleSections = allSections.filter((s) => s.visible !== false);
-  // The API numbers banner sections, including hidden ones, independently of other section types.
-  const bannerKeys = new Map(
-    allSections.filter(({ type }) => type === 'banner').map(({ id }, index) => [id, String(index + 1)])
-  );
   const bannersByKey = new Map<string, RawPageBuilderBanner[]>();
   for (const banner of pageBuilder?.banners ?? []) {
     if (!banner || banner.isActive === false) continue;
@@ -452,11 +452,11 @@ export default async function HomePage({ params }: PageParams) {
   const usePaletteEverywhere = appearance.usePaletteEverywhere;
 
   return (
-    <div className="min-h-screen">
+    <div data-gs-home="" lang={locale} className="min-h-screen" {...styleAttributes(content?.appearance?.styleProfile)} style={styleVariables(content?.appearance?.styleProfile) as React.CSSProperties}>
       {visibleSections.map((section, index) => {
         switch (section.type) {
           case 'banner': {
-            const sectionKey = bannerKeys.get(section.id) ?? '';
+            const sectionKey = bannerSectionKey(section.id, allSections);
             const banners = pageBuilder?.banners == null && section.id === legacyBannerId
               ? null
               : bannersByKey.get(sectionKey) ?? [];
