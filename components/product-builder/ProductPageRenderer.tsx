@@ -114,7 +114,7 @@ function ProductBlock({ section }: {section: Section}) {
         ? (arabic ? 'أضف إلى السلة' : 'Add to cart') : s.buttonLabel;
       return <div className={styles.actions} data-sticky={s.stickyOnMobile}>
         {parts.quantity && stepper}
-        <button className={styles.cart} disabled={stock <= 0 || state.adding || preview} onClick={state.add}>
+        <button data-gs-action="" className={styles.cart} disabled={stock <= 0 || state.adding || preview} onClick={state.add}>
           <ShoppingCart size={19}/>{stock ? label : arabic ? 'نفد المخزون' : 'Sold out'}
         </button>
         {parts.favorite && s.showFavorite && <button aria-label={arabic ? 'المفضلة' : 'Favorite'}

@@ -1,6 +1,7 @@
 // app/[locale]/(shop)/category/[slug]/CategoryClient.tsx
 'use client';
 
+import StorefrontState from '@/components/shared/builders/StorefrontState';
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { api } from '@/lib/api-client';
@@ -280,42 +281,17 @@ export default function CategoryClient({
         {loading ? (
           <ProductSkeleton count={itemsPerPage} />
         ) : filteredProducts.length === 0 ? (
-          /* Empty State */
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="text-center py-20"
-          >
-            <svg
-              className="w-24 h-24 mx-auto text-gray-300 mb-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
-              />
-            </svg>
-            <h3 className="text-xl font-semibold text-gray-700 mb-2">
-              No products found
-            </h3>
-            <p className="text-gray-500 mb-6">
-              {activeFiltersCount > 0
-                ? 'Try adjusting your filters to see more results'
-                : 'No products available in this category'}
-            </p>
+          <StorefrontState type="empty" locale={locale}
+            title={locale === 'ar' ? 'لا توجد منتجات' : 'No products found'}
+            description={activeFiltersCount > 0
+              ? (locale === 'ar' ? 'جرّب تعديل الفلاتر.' : 'Try adjusting your filters to see more results')
+              : (locale === 'ar' ? 'لا توجد منتجات في هذا التصنيف' : 'No products available in this category')}>
             {activeFiltersCount > 0 && (
-              <button
-                onClick={clearFilters}
-                className="px-6 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors"
-              >
-                Clear all filters
+              <button type="button" data-gs-action="" onClick={clearFilters}>
+                {locale === 'ar' ? 'مسح الفلاتر' : 'Clear all filters'}
               </button>
             )}
-          </motion.div>
+          </StorefrontState>
         ) : (
           /* Products Grid */
           <>

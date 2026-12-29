@@ -12,57 +12,15 @@ import PublishedDesignSync from '@/components/PublishedDesignSync';
 import type { Metadata } from 'next';
 import SessionProvider from '@/components/SessionProvider';
 import './global.css';
-import { Nunito, Noto_Sans_Arabic, Inter, Cormorant, Barlow } from 'next/font/google';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { Header } from '@/components/header/header';
 import { StoreThemeProvider } from '@/components/theme/StoreThemeProvider';
+import { StoreSettingsProvider } from '@/components/shared/builders/StoreSettingsContext';
 import { getPageBuilderCards, getPageBuilderHome, normalizeAppearance } from '@/lib/page-builder';
 import { type Locale } from '@/lib/i18n/config';
 import { Toaster } from 'sonner';
 import { CartProvider } from '@/contexts/CartContext';
 import { FavoritesProvider } from '@/contexts/FavoritesContext';
-
-const nunito = Nunito({
-  weight: ['200', '400', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-  preload: true,
-  variable: '--font-nunito',
-  adjustFontFallback: true,
-});
-
-const noto = Noto_Sans_Arabic({
-  weight: ['200', '400', '700'],
-  subsets: ['arabic'],
-  display: 'swap',
-  preload: true,
-  variable: '--font-noto',
-  adjustFontFallback: true,
-});
-
-const gsSans = Inter({
-  weight: ['400', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-  preload: false,
-  variable: '--font-gs-sans',
-});
-
-const gsSerif = Cormorant({
-  weight: ['400', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-  preload: false,
-  variable: '--font-gs-serif',
-});
-
-const gsDisplay = Barlow({
-  weight: ['400', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-  preload: false,
-  variable: '--font-gs-display',
-});
 
 export const metadata: Metadata = {
   title: 'ENTRY - E-commerce Store',
@@ -84,17 +42,17 @@ export default async function RootLayout({ children, params }: LayoutProps) {
   const customPages = publishedCustomPages(customPagesDoc);
   const popups = publishedPopups(popupsDoc);
   const appearance = normalizeAppearance(pageBuilder?.content);
-  const fontClass = `${locale === 'ar' ? noto.variable : nunito.variable} ${gsSans.variable} ${gsSerif.variable} ${gsDisplay.variable}`;
 
   return (
-    <html lang={locale} className={`${fontClass} ${launchLayout.viewport}`} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
-      <body cz-shortcut-listen="true" className={fontClass}>
+    <html lang={locale} className={launchLayout.viewport} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+      <body cz-shortcut-listen="true">
         <SessionProvider>
           <PublishedDesignSync page="home" version={pageBuilder?.versionNo} />
           <PublishedDesignSync page="cart" version={cart?.version}/>
           <CartProvider locale={locale} requireLogin={!pageBuilder || appearance.requireLoginToAddToCart} template={publishedCommerce('cart',cart)}>
             <FavoritesProvider locale={locale}>
               <StoreThemeProvider appearance={appearance}>
+                <StoreSettingsProvider settings={appearance.storeSettings} locale={locale}>
                 <PublishedDesignSync page="search" version={search?.version}/>
                 <SearchProvider library={publishedSearch(search)}>
                 <div className={launchLayout.chrome}><Header locale={locale} dictionary={dictionary} /></div>
@@ -113,6 +71,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
                   expand={false}
                   duration={3000}
                 />
+                </StoreSettingsProvider>
               </StoreThemeProvider>
             </FavoritesProvider>
           </CartProvider>

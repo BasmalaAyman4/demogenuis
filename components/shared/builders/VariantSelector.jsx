@@ -29,7 +29,10 @@ export function VariantSelector({ name, layout, options, selected, onChange, una
   if (!choices.length) return null;
   if (layout === 'dropdown') {
     return <label className={styles.field}>{name}
-      <select value={selectedOption?.id ?? ''} onChange={event => onChange(event.target.value)}>
+      <select value={selectedOption?.id ?? ''} onChange={event => {
+        const option = choices.find(row => String(row.id) === event.target.value);
+        if (option) onChange(option.id);
+      }}>
         {!selectedOption && <option value="" disabled>Choose {name.toLowerCase()}</option>}
         {choices.map(option => <option key={option.id} value={option.id} disabled={option.unavailable}>{option.name}{option.unavailable ? ' (unavailable)' : ''}</option>)}
       </select>

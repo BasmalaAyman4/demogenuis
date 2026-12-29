@@ -1,5 +1,4 @@
-/* Opt-in: existing stores without styleProfile receive no V2 rules. All values are bounded by styleProfile.mjs.
-   Fonts are bundled only inside dashboard-next (gs-fonts.css) and loaded on demogenuis via next/font/google CSS vars. */
+@import './gs-fonts.css';
 [data-gs-family]{--gs-container:1240px;--gs-gutter:clamp(16px,3vw,44px);--gs-section-space:44px;--gs-nav-height:72px;--gs-heading-font:var(--font-gs-sans,"GS sans"),Arial,Helvetica,sans-serif;--gs-body-font:var(--font-gs-sans,"GS sans"),Arial,Helvetica,sans-serif;--gs-heading-weight:700;--gs-heading-size:clamp(1.8rem,3vw,2.8rem);--gs-tracking:0;--gs-btn-height:44px;--gs-border-style:solid;--gs-shadow:none;--gs-icon-stroke:2;--gs-icon-size:21px;--gs-hero-height:clamp(280px,54vw,570px);font-family:var(--gs-body-font)}
 [data-gs-heading-font="serif"]{--gs-heading-font:var(--font-gs-serif,"GS serif"),Georgia,serif}[data-gs-heading-font="display"]{--gs-heading-font:var(--font-gs-display,"GS display"),Impact,Arial,sans-serif}[data-gs-heading-font="humanist"]{--gs-heading-font:var(--font-nunito,"GS humanist"),Tahoma,Arial,sans-serif}[data-gs-heading-font="mono"]{--gs-heading-font:"GS mono",monospace}
 [data-gs-body-font="serif"]{--gs-body-font:var(--font-gs-serif,"GS serif"),Georgia,serif}[data-gs-body-font="humanist"]{--gs-body-font:var(--font-nunito,"GS humanist"),Tahoma,Arial,sans-serif}[data-gs-body-font="mono"]{--gs-body-font:"GS mono",monospace}
@@ -24,6 +23,9 @@
 [data-gs-nav="boxed"] [data-gs-navbar]{margin:10px clamp(8px,2vw,30px);border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:var(--gs-radius);box-shadow:var(--gs-shadow)}
 [data-gs-nav="bordered"] [data-gs-navbar]{border-bottom:2px solid currentColor}
 [data-gs-family] [data-gs-navbar] svg{stroke-width:var(--gs-icon-stroke);width:var(--gs-icon-size);height:var(--gs-icon-size)}
+[data-gs-family] svg.lucide{stroke-width:var(--gs-icon-stroke)}
+[data-gs-family] :is(h2,h3,h4){font-family:var(--gs-heading-font)}
+[data-gs-button="solid"] [data-gs-action],[data-gs-button="pill"] [data-gs-action]{background:var(--site-primary);color:var(--on-accent)}
 [data-gs-family] [data-gs-product-grid],[data-gs-family] [data-gs-category-grid]{grid-template-columns:repeat(var(--gs-grid-desktop),minmax(0,1fr));gap:var(--gs-gap)}
 [data-gs-family] [data-gs-compact-grid],[data-gs-family] [data-gs-rail]{gap:var(--gs-gap)}
 [data-gs-family] [data-gs-category-rail]{--category-gap:var(--gs-gap)}

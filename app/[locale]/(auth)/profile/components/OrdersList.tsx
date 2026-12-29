@@ -1,9 +1,10 @@
 // components/profile/OrdersList.tsx
 'use client';
 
+import StorefrontState from '@/components/shared/builders/StorefrontState';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Package, X, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
+import { X, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
 import { useOrders } from '@/hooks/useOrders';
 import Image from 'next/image';
 
@@ -88,45 +89,12 @@ export function OrdersList({ userId, locale = 'ar', layout }: OrdersListProps) {
     yesCancel: locale === 'en' ? 'Yes, Cancel' : 'نعم، إلغاء',
   };
 
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        {[1, 2, 3].map((i) => (
-          <div key={i} className="bg-white rounded-xl p-6 shadow-sm animate-pulse">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-20 h-20 bg-gray-200 rounded-lg" />
-              <div className="flex-1 space-y-2">
-                <div className="h-5 bg-gray-200 rounded w-1/3" />
-                <div className="h-4 bg-gray-200 rounded w-1/2" />
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="bg-white rounded-xl shadow-sm p-12 text-center">
-        <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-        <h3 className="text-xl font-semibold text-gray-900 mb-2">{t.failedToLoad}</h3>
-        <p className="text-gray-600">{error}</p>
-      </div>
-    );
-  }
-
+  if (loading) return <StorefrontState type="loading" locale={locale} title={t.loading} />;
+  if (error) return <StorefrontState type="error" locale={locale} title={t.failedToLoad} description={error} />;
   if (!hasOrders) {
-    return (
-      <div className="bg-white rounded-xl shadow-sm p-12 text-center">
-        <Package className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-        <h3 className="text-xl font-semibold text-gray-900 mb-2">{t.noOrders}</h3>
-        <p className="text-gray-600 mb-6">{t.noOrdersDesc}</p>
-        <button className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium">
-          {t.startShopping}
-        </button>
-      </div>
-    );
+    return <StorefrontState type="empty" locale={locale} title={t.noOrders} description={t.noOrdersDesc}>
+      <a href={`/${locale}`} data-gs-action="">{t.startShopping}</a>
+    </StorefrontState>;
   }
 
   return (

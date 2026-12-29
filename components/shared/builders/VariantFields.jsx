@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Ruler, X } from 'lucide-react';
 import { VariantSelector, styles } from './VariantSelector';
+import { useStoreSettings } from './StoreSettingsContext';
 function GuideContent({ charts }) {
   if (charts.length) {
     return <div className={styles.charts}>{charts.map((src, index) => <img key={src} src={src} alt={`Product size chart ${index + 1}`} loading="lazy" />)}</div>;
@@ -29,11 +30,12 @@ function SizeGuide({ charts, layout, arabic }) {
 }
 
 export default function VariantPreview({ product, settings, color, onColorChange, selectedSize, setSelectedSize, arabic, sample = false }) {
+  const { variants } = useStoreSettings();
   const image = product.colors.find(option => option.id === color)?.image || product.media.find(item => item.type === 'image')?.src;
   return <div className={styles.variants}>
-    {settings.showColors && <VariantSelector name={arabic ? "اللون" : "Color"} layout={settings.colorLayout} options={product.colors}
+    {settings.showColors && <VariantSelector name={arabic ? "اللون" : "Color"} layout={variants.productColor ? variants.colorLayout : settings.colorLayout} options={product.colors}
       selected={color} onChange={onColorChange} unavailable={settings.unavailableOptions} />}
-    {settings.showSizes && <VariantSelector name={arabic ? "المقاس" : "Size"} layout={settings.sizeLayout} options={product.sizes}
+    {settings.showSizes && <VariantSelector name={arabic ? "المقاس" : "Size"} layout={variants.productSize ? variants.sizeLayout : settings.sizeLayout} options={product.sizes}
       selected={selectedSize} onChange={setSelectedSize} unavailable={settings.unavailableOptions} image={image} />}
     {settings.showSizes && settings.showSizeGuide && (sample || product.sizeCharts.length > 0) && <SizeGuide arabic={arabic} key={settings.sizeGuideLayout} charts={product.sizeCharts} layout={settings.sizeGuideLayout} />}
   </div>;

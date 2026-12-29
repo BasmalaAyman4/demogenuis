@@ -6,6 +6,7 @@ import { ProductCard } from '../ui/product-card';
 import Button from '../ui/Button';
 import { useRouter } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
+import StorefrontState from '@/components/shared/builders/StorefrontState';
 
 interface ProductsGridProps {
     products: Product[];
@@ -50,13 +51,7 @@ export function ProductsGrid({
     };
 
     if (products.length === 0) {
-        return (
-            <div className="text-center py-12">
-                <p className="text-gray-500">
-                    {locale === 'ar' ? 'لا توجد منتجات' : 'No products found'}
-                </p>
-            </div>
-        );
+        return <StorefrontState type="empty" locale={locale} title={locale === 'ar' ? 'لا توجد منتجات' : 'No products found'} />;
     }
 
     return (

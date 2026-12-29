@@ -1,6 +1,7 @@
 // app/[locale]/search/page.tsx
 'use client';
 
+import StorefrontState from '@/components/shared/builders/StorefrontState';
 import { SummaryCard, useCardDesign } from '@/components/shared/builders/CardLibrary';
 
 import { SearchInput } from '@/components/search/SearchInput';
@@ -277,24 +278,8 @@ function SearchPageContent() {
             </motion.div>
           )}
 
-          {/* Empty State */}
           {searchResults && searchResults.length === 0 && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              className="text-center py-16"
-            >
-              <div className="inline-flex items-center justify-center w-24 h-24 bg-gray-100 rounded-full mb-6">
-                <Package className="w-12 h-12 text-gray-400" />
-              </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                {t.noProducts}
-              </h3>
-              <p className="text-gray-600">
-                {t.tryDifferent}
-              </p>
-            </motion.div>
+            <StorefrontState type="empty" locale={locale} title={t.noProducts} description={t.tryDifferent} />
           )}
         </AnimatePresence>
 

@@ -3,9 +3,10 @@
 
 import { SummaryCard, useCardDesign } from '@/components/shared/builders/CardLibrary';
 
+import StorefrontState from '@/components/shared/builders/StorefrontState';
 import { useFavorites } from '@/contexts/FavoritesContext';
 import { motion } from 'framer-motion';
-import { Heart, Loader2 } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import Link from 'next/link';
 import { use } from 'react';
 
@@ -21,40 +22,14 @@ export default function FavoritesPage({ params }: FavoritesPageProps) {
     block.type === 'wishlist' && block.visible && block.settings.device !== (mobile ? 'desktop' : 'mobile'));
   const isArabic = locale === 'ar';
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-600" />
-      </div>
-    );
-  }
-
-  if (favoritesData.length === 0) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center"
-        >
-          <Heart className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">
-            {isArabic ? 'لا توجد منتجات مفضلة' : 'No Favorites Yet'}
-          </h2>
-          <p className="text-gray-600 mb-6">
-            {isArabic
-              ? 'ابدأ بإضافة منتجات إلى المفضلة'
-              : 'Start adding products to your favorites'}
-          </p>
-          <Link
-            href={`/${locale}/`}
-            className="inline-block bg-black text-white px-6 py-3 rounded-lg hover:bg-gray-800 transition-colors"
-          >
-            {isArabic ? 'تصفح المنتجات' : 'Browse Products'}
-          </Link>
-        </motion.div>
-      </div>
-    );
+  if (isLoading) return <StorefrontState type="loading" locale={locale} />;
+  if (!favoritesData.length) {
+    return <StorefrontState type="empty" locale={locale} title={isArabic ? 'لا توجد منتجات مفضلة' : 'No Favorites Yet'}
+      description={isArabic ? 'ابدأ بإضافة منتجات إلى المفضلة' : 'Start adding products to your favorites'}>
+      <Link href={`/${locale}/`} data-gs-action="">
+        {isArabic ? 'تصفح المنتجات' : 'Browse Products'}
+      </Link>
+    </StorefrontState>;
   }
 
   return (

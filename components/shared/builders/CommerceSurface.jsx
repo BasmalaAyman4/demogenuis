@@ -1,4 +1,5 @@
 'use client';
+import StorefrontState from './StorefrontState';
 import { useEffect, useState, useRef } from 'react';
 import {
   ShoppingBag,
@@ -9,14 +10,12 @@ import {
   ArrowLeft,
   AlertTriangle,
   Clock,
-  RefreshCw,
   ShoppingCart,
 } from 'lucide-react';
 import { PaymentChoices, DeliveryChoices } from './CheckoutChoices';
 import {
   Steps,
   Coupon,
-  LoaderState,
   FreeShippingBar,
   OfferProgressBar,
   ProductStrip,
@@ -623,7 +622,7 @@ export default function CommerceSurface({
               {metaBlocks}
               <div className={css.thankActions}>
                 {t.showTrackOrder && (
-                  <button type="button" className={css.action} onClick={actions.home}>
+                  <button type="button" data-gs-action="" className={css.action} onClick={actions.home}>
                     {tx('Track Your Order', 'تتبع طلبك')}
                   </button>
                 )}
@@ -665,7 +664,7 @@ export default function CommerceSurface({
             {t.thanks === 'Detailed' && summaryCard}
             <div className={css.thankActions}>
               {t.showTrackOrder && (
-                <button type="button" className={css.action} onClick={actions.home}>
+                <button type="button" data-gs-action="" className={css.action} onClick={actions.home}>
                   {tx('Track Your Order', 'تتبع طلبك')}
                 </button>
               )}
@@ -700,7 +699,7 @@ export default function CommerceSurface({
 
   const renderSpecialState = () => {
     if (state === 'loading') {
-      return <LoaderState style={t.loader} label={tx('Loading…', 'جارٍ التحميل…')} />;
+      return <StorefrontState type="loading" locale={locale} />;
     }
     if (state === 'blocked') {
       return (
@@ -708,23 +707,16 @@ export default function CommerceSurface({
           <ShoppingBag size={36} />
           <h2>{tx('Please sign in first', 'يجب تسجيل الدخول أولاً')}</h2>
           <p>{tx('Sign in to review your items and complete your order.', 'سجّل الدخول لمراجعة سلتك وإتمام طلبك.')}</p>
-          <button className={css.action} onClick={actions.login}>
+          <button data-gs-action="" className={css.action} onClick={actions.login}>
             {tx('Sign in', 'تسجيل الدخول')}
           </button>
         </div>
       );
     }
     if (state === 'error') {
-      return (
-        <div className={css.stateCard} data-kind="error" role="alert">
-          <AlertTriangle size={34} />
-          <h2>{cart ? tx('Unable to update your cart', 'تعذّر تحديث السلة') : tx('Unable to Complete Checkout', 'تعذّر إتمام الطلب')}</h2>
-          <p>{error || tx('Please review details or try again.', 'يرجى المحاولة مرة أخرى.')}</p>
-          <button className={css.actionSecondary} onClick={actions.retry}>
-            <RefreshCw size={14} /> {tx('Try Again', 'إعادة المحاولة')}
-          </button>
-        </div>
-      );
+      return <StorefrontState type="error" locale={locale}
+        title={cart ? tx('Unable to update your cart', 'تعذّر تحديث السلة') : tx('Unable to Complete Checkout', 'تعذّر إتمام الطلب')}
+        description={error || tx('Please review details or try again.', 'يرجى المحاولة مرة أخرى.')} retry={actions.retry} />;
     }
     if (state === 'processing') {
       return (
@@ -756,24 +748,17 @@ export default function CommerceSurface({
           <Clock size={34} />
           <h2>{tx('Payment Pending', 'الدفع بانتظار التأكيد')}</h2>
           <p>{tx('Your payment is awaiting confirmation. Do not pay again.', 'عملية الدفع قيد المراجعة والتأكيد.')}</p>
-          <button className={css.action} onClick={actions.retry}>
+          <button data-gs-action="" className={css.action} onClick={actions.retry}>
             {tx('Check Payment Status', 'تحقق من حالة الدفع')}
           </button>
         </div>
       );
     }
     if (state === 'payment-failed') {
-      return (
-        <div className={css.stateCard} data-kind="error" role="alert">
-          <X size={34} />
-          <h2>{tx('Payment Failed', 'تعذّر إتمام الدفع')}</h2>
-          <p>{tx('We could not complete your payment.', 'لم نتمكن من إتمام عملية الدفع.')}</p>
-          <button className={css.actionSecondary} onClick={actions.retry}>
-            {tx('Try Again', 'إعادة المحاولة')}
-          </button>
-          <small>{tx('Change Payment Method when available', 'يمكنك اختيار طريقة دفع أخرى')}</small>
-        </div>
-      );
+      return <StorefrontState type="failed" locale={locale} title={tx('Payment Failed', 'تعذّر إتمام الدفع')}
+        description={tx('We could not complete your payment.', 'لم نتمكن من إتمام عملية الدفع.')} retry={actions.retry}>
+        <small>{tx('Change Payment Method when available', 'يمكنك اختيار طريقة دفع أخرى')}</small>
+      </StorefrontState>;
     }
     if (state === 'updated') {
       return (
@@ -789,20 +774,12 @@ export default function CommerceSurface({
 
   const renderEmpty = () => (
     <div className={css.emptyWrap}>
-      <div className={css.emptyCenter}>
-        {/^https:\/\//i.test(t.emptyImage) ? (
-          <img className={css.emptyImg} src={t.emptyImage} alt="" />
-        ) : (
-          <div className={css.emptyIconCircle}>
-            <ShoppingBag size={36} />
-          </div>
-        )}
-        <h2>{text('empty') || tx('Your cart is empty', 'سلتك فارغة')}</h2>
-        {text('emptyDescription') && <p>{text('emptyDescription')}</p>}
-        <button className={css.action} onClick={actions.home}>
+      <StorefrontState type="empty" locale={locale} title={text('empty') || tx('Your cart is empty', 'سلتك فارغة')}
+        description={text('emptyDescription')} image={/^https:\/\//i.test(t.emptyImage) ? t.emptyImage : undefined}>
+        <button data-gs-action="" className={css.action} onClick={actions.home}>
           {text('shop') || tx('Continue shopping', 'متابعة التسوق')}
         </button>
-      </div>
+      </StorefrontState>
       {t.emptyShowCategories && <PopularCategories tx={tx} />}
       {t.emptyShowProducts && (
         <ProductStrip
@@ -858,7 +835,7 @@ export default function CommerceSurface({
           </div>
         </>
       )}
-      {error && <p role="alert" className={css.inlineError}>{error}</p>}
+      {error && <StorefrontState type="failed" locale={locale} title={error} compact />}
       {summary !== 'Sticky bottom' && renderCtaButton()}
      
       {/* {t.showPaymentBadges && cart && (

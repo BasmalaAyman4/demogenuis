@@ -33,6 +33,8 @@ export default function Button({
 
     return (
         <button
+            data-gs-action={variant === 'primary' ? '' : undefined}
+            data-gs-action={variant === 'primary' ? '' : undefined}
             className={`${baseStyles} ${variants[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
             disabled={disabled || loading}
             {...props}

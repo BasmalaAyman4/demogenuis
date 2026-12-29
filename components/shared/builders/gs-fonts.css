@@ -1,0 +1,11 @@
+/* Bundled GS Design fonts shared by the dashboard and storefront. */
+@font-face{font-family:'GS serif';src:url('./gs-fonts/serif-400.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'GS serif';src:url('./gs-fonts/serif-700.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'GS display';src:url('./gs-fonts/display-400.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'GS display';src:url('./gs-fonts/display-700.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'GS sans';src:url('./gs-fonts/sans-400.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'GS sans';src:url('./gs-fonts/sans-700.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'GS humanist';src:url('./gs-fonts/humanist-400.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'GS humanist';src:url('./gs-fonts/humanist-700.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'GS arabic';src:url('./gs-fonts/arabic-400.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'GS arabic';src:url('./gs-fonts/arabic-700.ttf') format('truetype');font-weight:700;font-display:swap}

@@ -7,6 +7,7 @@ import { areas, defaults, behavior } from './cardModel';
 import AvailabilityPreview from './AvailabilityPreview';
 import { availabilityControls, availabilityLayouts } from './availabilityModel';
 import useCardInventory from './useCardInventory';
+import { useStoreSettings } from './StoreSettingsContext';
 import css from './Card.module.css';
 
 const money = n => 'EGP ' + Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
@@ -24,6 +25,7 @@ function Choices({options,selected,change,settings,name,image,disabled}) {
 }
 
 export default function Card({template, product:p, apiBase='', listingLayout, mobile=false, locale='en', actions, priority=false}) {
+  const { variants: globalVariants } = useStoreSettings();
   const ar = locale==='ar';
   const tx = (en,arabic)=>ar?arabic:en;
   const theme = {...defaults,...template.settings,...(mobile?template.mobile:{})};
@@ -104,7 +106,7 @@ export default function Card({template, product:p, apiBase='', listingLayout, mo
     const ok=await actions.add({color:color?.id,size:sizeId,quantity,price,element:mediaRef.current,buy,after:mode.after});
     if(ok){setInline(false);setPopup(mode.after==='confirmation' && !buy?'confirmed':'');setQty(null)}
   }
-  const button=(label,click,disabled=false)=><button type="button" className={css.primary} onClick={click} disabled={disabled}>{label}</button>;
+  const button=(label,click,disabled=false)=><button type="button" data-gs-action="" className={css.primary} onClick={click} disabled={disabled}>{label}</button>;
   const addButton=sold && mode.unavailable==='notify_me' && !actions ? button('Notify me',()=>setMessage('Preview · Notify me')) : button(checking?tx('Checking stock…','جاري التحقق من المخزون…'):sold?soldLabel:addLabel,()=>purchase(),unavailable||actions?.busy);
   const nav=images.length>1 && <div className={css.nav}>
     <button type="button" aria-label="Previous" onClick={()=>next(-1)}><ChevronLeft size={16}/></button>
@@ -141,8 +143,8 @@ export default function Card({template, product:p, apiBase='', listingLayout, mo
         style={{backgroundColor:s.badgeColor || '#b82c2c',color:s.badgeText || '#ffffff',fontWeight:700,fontSize:'0.85em',borderRadius:4}}>−{s.layout==='amount'?money(saving):Math.round(100*saving/original)+'%'}</span>;
       case 'savings':return saving>0 && tx('Save ','وفر ')+money(saving);
       case 'installments':return p.installmentsText;
-      case 'color_selector':return <Choices options={colors} selected={color?.id} settings={s} name={tx('Color','اللون')} change={selectColor} disabled={mode.selection==='display_only'}/>;
-      case 'size_selector':return <Choices options={sizes} selected={sizeId} settings={s} image={current} name={tx('Size','المقاس')} change={selectSize} disabled={mode.selection==='display_only'}/>;
+      case 'color_selector':return <Choices options={colors} selected={color?.id} settings={globalVariants.cardColor ? {...s, layout:globalVariants.colorLayout} : s} name={tx('Color','اللون')} change={selectColor} disabled={mode.selection==='display_only'}/>;
+      case 'size_selector':return <Choices options={sizes} selected={sizeId} settings={globalVariants.cardSize ? {...s, layout:globalVariants.sizeLayout} : s} image={current} name={tx('Size','المقاس')} change={selectSize} disabled={mode.selection==='display_only'}/>;
       case 'variant':return p.variantLabel;
       case 'wishlist':return <button type="button" className={css.heart} aria-label={tx('Wishlist','المفضلة')} aria-pressed={actions?.favorite??favorite}
         onClick={()=>actions?actions.toggle():setFavorite(!favorite)}><Heart size={18} fill={(actions?.favorite??favorite)?'currentColor':'none'}/></button>;

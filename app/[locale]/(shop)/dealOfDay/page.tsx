@@ -1,3 +1,4 @@
+import StorefrontState from '@/components/shared/builders/StorefrontState';
 // app/[locale]/dealOfDay/page.tsx
 import React, { Suspense } from 'react';
 import { serverApi } from '@/lib/server-fetch';
@@ -45,17 +46,9 @@ export default async function DealOfDayPage({ params, searchParams }: PageProps)
 
   // Fetch data on server
   const response = await getDealsOfDay(currentPage, pageSize, locale);
-  if (!response.success || !response.data) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-red-600 mb-4">
-            Failed to load deals
-          </h1>
-          <p className="text-gray-600">{response.error || 'Something went wrong'}</p>
-        </div>
-      </div>
-    );
+  if (!response.success || !response.data?.data) {
+    return <StorefrontState type="error" locale={locale}
+      title={locale === 'ar' ? 'تعذّر تحميل العروض' : 'Failed to load deals'} description={response.error} />;
   }
 
   const { item, totalProductCount, lastPageNo } = response.data.data;

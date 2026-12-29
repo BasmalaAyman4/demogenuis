@@ -2,6 +2,7 @@
 import { useEffect, useRef, useMemo, useState } from 'react';
 import { facets, filterProducts, values, label, price, layouts } from './listingModel.mjs';
 import css from './Listing.module.css';
+import StorefrontState from './StorefrontState';
 const arabic = {
   category: 'القسم',
   subcategory: 'الأقسام الفرعية',
@@ -393,8 +394,8 @@ export default function Listing({
         </>
       );
     if (x.type === 'main_product_listing') {
-      if (loading) return <div role="status">{tx('Loading products…', 'جاري تحميل المنتجات…')}</div>;
-      if (error) return <p role="alert">{tx('Could not load products', 'تعذر تحميل المنتجات')}</p>;
+      if (loading) return <StorefrontState type="loading" title={tx('Loading products…', 'جاري تحميل المنتجات…')} />;
+      if (error) return <StorefrontState type="error" title={tx('Could not load products', 'تعذر تحميل المنتجات')} />;
       return (
         <>
           <div className={css.tools} data-sticky={s.sticky}>
@@ -451,10 +452,9 @@ export default function Listing({
               {shown.length ? (
                 grid(shown)
               ) : (
-                <p>
-                  {tx('No matching products', 'لا توجد منتجات مطابقة')}{' '}
+                <StorefrontState type="empty" title={tx('No matching products', 'لا توجد منتجات مطابقة')}>
                   <button onClick={() => apply({})}>{tx('Reset filters', 'إعادة الضبط')}</button>
-                </p>
+                </StorefrontState>
               )}
               <div className={css.pager}>
                 {s.showProgress && !!shown.length && (

@@ -1,5 +1,5 @@
 import {Phone, MessageCircle, Mail, Facebook, Instagram, Send} from 'lucide-react';
-import {defaultFooter,footerGroups,configuredFooterItems,footerLink} from './footerModel.mjs';
+import {defaultFooter,defaultCopyright,footerGroups,configuredFooterItems,footerLink} from './footerModel.mjs';
 import styles from './StoreFooter.module.css';
 
 const icons = {phone:Phone,whatsapp:MessageCircle,email:Mail,facebook:Facebook,instagram:Instagram,telegram:Send,'social-whatsapp':MessageCircle};
@@ -34,7 +34,7 @@ export default function StoreFooter({footer, locale='en', storeName='', mobile=f
             <details><summary>{heading}</summary><ul>{items.map(renderItem)}</ul></details></section>;
         })}</div>
       </div>
-      {(design.copyright || legal.length > 0) && <div className={styles.bottom}>{design.copyright && <small>{design.copyright}</small>}<ul>{legal.map(renderItem)}</ul></div>}
+      <div className={styles.bottom}><small>{defaultCopyright(locale)}</small><ul>{legal.map(renderItem)}</ul></div>
     </div>
   </footer>;
 }

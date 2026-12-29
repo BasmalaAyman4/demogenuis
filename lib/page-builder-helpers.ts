@@ -1,4 +1,5 @@
 import { normalizeStyleProfile } from '@/components/shared/builders/styleProfile.mjs';
+import { normalizeStoreSettings } from '@/components/shared/builders/storeSettings.mjs';
 
 export interface ColorPalette {
   primary: string;
@@ -8,6 +9,8 @@ export interface ColorPalette {
 }
 
 export interface AppearanceConfig {
+  sourceTemplateId?: string;
+  storeSettings?: ReturnType<typeof normalizeStoreSettings>;
   styleProfile?: Record<string, string | number>;
   languageMode: 'ar' | 'en' | 'both';
   defaultLanguage: 'ar' | 'en';
@@ -258,7 +261,9 @@ export function normalizeAppearance(content?: PageBuilderContent | null): Appear
   }
 
   return {
+    ...(typeof raw.sourceTemplateId === 'string' && raw.sourceTemplateId.length <= 40 ? { sourceTemplateId: raw.sourceTemplateId } : {}),
     styleProfile: normalizeStyleProfile(raw.styleProfile),
+    storeSettings: normalizeStoreSettings(raw.storeSettings),
     languageMode: raw.languageMode && ['ar', 'en', 'both'].includes(raw.languageMode)
       ? raw.languageMode
       : defaults.languageMode,

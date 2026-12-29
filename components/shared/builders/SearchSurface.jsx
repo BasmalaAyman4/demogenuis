@@ -5,6 +5,7 @@ import { Search, X } from 'lucide-react';
 import { useSearchCatalog, words, readList, remember } from './useSearchCatalog';
 import { price, discount, preset, normalizeDesignContent, resolveListing } from './listingModel.mjs';
 import css from './SearchSurface.module.css';
+import StorefrontState from './StorefrontState';
 const Listing = lazy(() => import('./Listing'));
 const arabic = {
   'recent searches': 'آخر عمليات البحث',
@@ -350,17 +351,14 @@ export default function SearchSurface({
   const content = (
     <div className={css.body} aria-live="polite">
       {failed ? (
-        <button onClick={data.retry}>{tx('Search failed · Retry', 'تعذّر البحث · إعادة المحاولة')}</button>
+        <StorefrontState type="error" title={tx('Search failed', 'تعذّر البحث')} retry={data.retry} />
       ) : busy ? (
-        <div role="status" className={css[t.loading]}>
-          {tx('Searching…', 'جاري البحث…')}
-        </div>
+        <StorefrontState type="loading" title={tx('Searching…', 'جاري البحث…')} />
       ) : (
         <>
           {empty && (
-            <div className={css.empty}>
-              {safe(t.emptyImage) ? <img src={t.emptyImage} alt="" /> : <Search />}
-              <h3>{ar ? t.emptyAr : t.empty}</h3>
+            <StorefrontState type="empty" title={ar ? t.emptyAr : t.empty}
+              image={safe(t.emptyImage) ? t.emptyImage : undefined}>
               <button
                 onClick={() => {
                   setValue('');
@@ -370,7 +368,7 @@ export default function SearchSurface({
                 {tx('Try another search', 'بحث جديد')}
               </button>{' '}
               · <button onClick={() => visit('/')}>{tx('Continue shopping', 'متابعة التسوق')}</button>
-            </div>
+            </StorefrontState>
           )}
           {tabs.length > 1 && (
             <div className={css.links}>

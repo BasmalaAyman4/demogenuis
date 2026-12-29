@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react';
 import {collectionFeeds} from './customPageModel.mjs';
 import {productDetailsUrl} from './useCardInventory';
 import css from './CustomPageSurface.module.css';
+import StorefrontState from './StorefrontState';
 
 async function fetchData(url,locale,signal){
   const response=await fetch(url,{signal,headers:{langCode:locale==='ar'?'1':'2',webOrMob:'2'}});
@@ -39,8 +40,8 @@ export default function CustomPageCollection({section,locale,base,renderCard}){
     return ()=>controller.abort();
   },[base,locale,manual,codes,endpoint,key]);
   const ar=locale==='ar';
-  if(!base||result?.key!==key)return <p role="status">{ar?'جاري تحميل المنتجات…':'Loading products…'}</p>;
-  if(result.error)return <p role="status">{ar?'تعذر تحميل المنتجات':'Unable to load products'}</p>;
-  if(!result.items.length)return <p>{ar?'لا توجد منتجات في المجموعة':'No products in this collection'}</p>;
+  if(!base||result?.key!==key)return <StorefrontState type="loading" locale={locale} />;
+  if(result.error)return <StorefrontState type="error" locale={locale} title={ar?'تعذر تحميل المنتجات':'Unable to load products'} />;
+  if(!result.items.length)return <StorefrontState type="empty" locale={locale} title={ar?'لا توجد منتجات في المجموعة':'No products in this collection'} />;
   return <div className={css.productGrid} data-layout={section.layout}>{result.items.map(product=><div key={product.itemCode}>{renderCard(product,section)}</div>)}</div>;
 }
