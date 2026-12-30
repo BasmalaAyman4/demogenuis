@@ -1,167 +1,158 @@
-// components/home/best-selling/BestSellingProducts.tsx
+// components/home/BestSellingProducts.tsx
 'use client';
 
 import { useState, useMemo, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ProductsGrid } from '@/components/product/products-grid';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import type { Product } from '@/types/product';
+import { ProductCard } from '@/components/ui/product-card';
 
 interface Category {
   categoryId: number;
   categoryName: string;
-  item: any[];
+  item: Product[];
 }
 
 interface BestSellingProductsProps {
   categories: Category[];
   locale: string;
+  title?: string;
+  cardTemplateId?: string;
+  layout?: string;
+  limit?: number;
 }
 
-export function BestSellingProducts({ categories, locale }: BestSellingProductsProps) {
+export function BestSellingProducts({
+  categories,
+  locale,
+  title,
+  cardTemplateId,
+  layout = 'grid',
+  limit = 8,
+}: BestSellingProductsProps) {
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+  const isArabic = locale === 'ar';
 
-  // Memoize all products for "All Products" view
-  const allProducts = useMemo(() => {
-    return categories.flatMap(cat => cat.item);
-  }, [categories]);
+  const allProducts = useMemo(() => categories.flatMap((cat) => cat.item || []), [categories]);
 
-  // Memoize filtered products
   const displayedProducts = useMemo(() => {
-    if (selectedCategory === null) {
-      return allProducts;
-    }
-    const category = categories.find(cat => cat.categoryId === selectedCategory);
-    return category?.item || [];
-  }, [selectedCategory, categories, allProducts]);
+    const source =
+      selectedCategory === null
+        ? allProducts
+        : categories.find((cat) => cat.categoryId === selectedCategory)?.item || [];
+    return limit > 0 ? source.slice(0, limit) : source;
+  }, [selectedCategory, categories, allProducts, limit]);
 
-  // Optimized category change handler
   const handleCategoryChange = useCallback((categoryId: number | null) => {
     setSelectedCategory(categoryId);
   }, []);
 
-  const isArabic = locale === 'ar';
+  if (!displayedProducts.length && !categories.length) return null;
+
+  const heading = title || (isArabic ? 'الأكثر مبيعاً' : 'Best sellers');
 
   return (
-    <section className="py-16 bg-gradient-to-b from-gray-50 to-white">
-      <div className="container mx-auto px-4">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-12"
+    <div className="w-full">
+      <div
+        data-gs-section-head=""
+        className="flex flex-col items-center gap-2 mb-6 md:flex-row md:items-end md:justify-between"
+      >
+        <h2 data-gs-section-heading="" dir="auto" className="text-2xl md:text-3xl font-bold flex-1">
+          {heading}
+        </h2>
+        <Link
+          href={`/${locale}/bestSeller`}
+          className="inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-4 hover:opacity-75 transition-opacity whitespace-nowrap"
         >
-          <h2 className="text-4xl font-bold mb-4">
-            {isArabic ? 'المنتجات الأكثر مبيعاً' : 'Best Selling Products'}
-          </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto">
-            {isArabic 
-              ? 'اكتشف مجموعتنا المختارة من المنتجات الأكثر مبيعاً والمفضلة لدى العملاء'
-              : 'Discover our curated selection of best-selling products loved by customers'
-            }
-          </p>
-        </motion.div>
-
-        {/* Category Filter Tabs */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="mb-12"
-        >
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            {/* All Products Button */}
-            <CategoryButton
-              active={selectedCategory === null}
-              onClick={() => handleCategoryChange(null)}
-              label={isArabic ? 'جميع المنتجات' : 'All Products'}
-            />
-
-            {/* Category Buttons */}
-            {categories.map((category, index) => (
-              <CategoryButton
-                key={category.categoryId}
-                active={selectedCategory === category.categoryId}
-                onClick={() => handleCategoryChange(category.categoryId)}
-                label={category.categoryName}
-                delay={0.05 * (index + 1)}
-              />
-            ))}
-          </div>
-        </motion.div>
-
-        {/* Products Grid with Animation */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={selectedCategory ?? 'all'}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-          >
-            <ProductsGrid
-              products={displayedProducts}
-              locale={locale}
-              cols={4}
-              gap={6}
-              priorityCount={4}
-              showViewMore={false}
-            />
-          </motion.div>
-        </AnimatePresence>
-
+          <span>{isArabic ? 'عرض الكل' : 'View all'}</span>
+          <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+        </Link>
       </div>
-    </section>
-  );
-}
 
-// Optimized Category Button Component
-interface CategoryButtonProps {
-  active: boolean;
-  onClick: () => void;
-  label: string;
-  delay?: number;
-}
+      {categories.length > 1 && (
+        <div className="flex flex-wrap items-center justify-center gap-2 mb-7">
+          <button
+            type="button"
+            onClick={() => handleCategoryChange(null)}
+            className="px-4 py-1.5 text-xs md:text-sm font-semibold transition-all cursor-pointer border"
+            style={{
+              borderRadius: 'var(--gs-radius, 999px)',
+              background:
+                selectedCategory === null
+                  ? 'var(--site-primary, #253d31)'
+                  : 'transparent',
+              color:
+                selectedCategory === null
+                  ? 'var(--on-accent, #ffffff)'
+                  : 'inherit',
+              borderColor:
+                selectedCategory === null
+                  ? 'var(--site-primary, #253d31)'
+                  : 'color-mix(in srgb, currentColor 22%, transparent)',
+            }}
+          >
+            {isArabic ? 'الكل' : 'All'}
+          </button>
+          {categories.map((category) => {
+            const active = selectedCategory === category.categoryId;
+            return (
+              <button
+                key={category.categoryId}
+                type="button"
+                onClick={() => handleCategoryChange(category.categoryId)}
+                className="px-4 py-1.5 text-xs md:text-sm font-semibold transition-all cursor-pointer border"
+                style={{
+                  borderRadius: 'var(--gs-radius, 999px)',
+                  background: active ? 'var(--site-primary, #253d31)' : 'transparent',
+                  color: active ? 'var(--on-accent, #ffffff)' : 'inherit',
+                  borderColor: active
+                    ? 'var(--site-primary, #253d31)'
+                    : 'color-mix(in srgb, currentColor 22%, transparent)',
+                }}
+              >
+                {category.categoryName}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-function CategoryButton({ active, onClick, label, delay = 0 }: CategoryButtonProps) {
-  return (
-    <motion.button
-      initial={{ opacity: 0, scale: 0.9 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.3, delay }}
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
-      onClick={onClick}
-      className={`
-        relative px-6 py-3 rounded-full font-medium transition-all duration-300
-        ${active 
-          ? 'bg-gradient-to-r from-gray-500 to-gray-700 text-white shadow-lg shadow-gray-500/30' 
-          : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
-        }
-      `}
-    >
-      {/* Active Indicator */}
-      {active && (
-        <motion.div
-          layoutId="activeCategory"
-          className="absolute inset-0 bg-gradient-to-r from-gray-500 to-gray-700 rounded-full"
-          initial={false}
-          transition={{ type: "spring", stiffness: 500, damping: 30 }}
-        />
+      {layout === 'rail' ? (
+        <div
+          data-gs-rail=""
+          className="flex gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory pb-4 scrollbar-hide"
+          style={{ scrollbarWidth: 'none' }}
+        >
+          {displayedProducts.map((product, index) => (
+            <div
+              key={`${selectedCategory ?? 'all'}-${product.id || product.itemCode}-${index}`}
+              className="flex-shrink-0 w-[68%] sm:w-[44%] md:w-[30%] lg:w-[24%] snap-start"
+            >
+              <ProductCard
+                cardTemplateId={cardTemplateId}
+                product={product}
+                locale={locale}
+                priority={index < 4}
+              />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div
+          data-gs-product-grid=""
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6"
+        >
+          {displayedProducts.map((product, index) => (
+            <ProductCard
+              key={`${selectedCategory ?? 'all'}-${product.id || product.itemCode}-${index}`}
+              cardTemplateId={cardTemplateId}
+              product={product}
+              locale={locale}
+              priority={index < 4}
+            />
+          ))}
+        </div>
       )}
-      
-      {/* Label */}
-      <span className="relative z-10">{label}</span>
-      
-      {/* Hover Effect */}
-      {!active && (
-        <motion.div
-          className="absolute inset-0 bg-gradient-to-r from-gray-50 to-gray-70 rounded-full opacity-0 hover:opacity-100 transition-opacity"
-          initial={false}
-        />
-      )}
-    </motion.button>
+    </div>
   );
 }

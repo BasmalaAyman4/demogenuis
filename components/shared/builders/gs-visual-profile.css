@@ -26,11 +26,16 @@
 [data-gs-family] svg.lucide{stroke-width:var(--gs-icon-stroke)}
 [data-gs-family] :is(h2,h3,h4){font-family:var(--gs-heading-font)}
 [data-gs-button="solid"] [data-gs-action],[data-gs-button="pill"] [data-gs-action]{background:var(--site-primary);color:var(--on-accent)}
+[data-gs-heading-align="center"] [data-gs-section-head]{flex-direction:column;align-items:center;text-align:center}
+[data-gs-heading-align="end"] [data-gs-section-head]{flex-direction:row-reverse}
 [data-gs-family] [data-gs-product-grid],[data-gs-family] [data-gs-category-grid]{grid-template-columns:repeat(var(--gs-grid-desktop),minmax(0,1fr));gap:var(--gs-gap)}
 [data-gs-family] [data-gs-compact-grid],[data-gs-family] [data-gs-rail]{gap:var(--gs-gap)}
 [data-gs-family] [data-gs-category-rail]{--category-gap:var(--gs-gap)}
-[data-gs-family] [data-gs-home] [data-gs-section][data-gs-product-layout="grid"] [data-card-template]{box-shadow:var(--gs-shadow)}
+[data-gs-family] [data-gs-home] [data-gs-section][data-gs-product-layout="grid"] [data-card-template],[data-gs-family] [data-gs-home] [data-gs-section][data-gs-product-layout="rail"] [data-card-template]{box-shadow:var(--gs-shadow)}
 [data-gs-family] [data-gs-home] [data-gs-section][data-gs-category-layout="cards"] a>div:first-child{border-radius:var(--gs-radius);border-style:var(--gs-border-style);border-color:color-mix(in srgb,currentColor 15%,transparent)}
+[data-gs-family] [data-gs-home] [data-gs-section][data-gs-category-layout="circles"] [data-gs-category-grid]{grid-template-columns:repeat(min(6,var(--category-count,6)),minmax(0,1fr));text-align:center}
+@media(max-width:1024px){[data-gs-family] [data-gs-home] [data-gs-section][data-gs-category-layout="circles"] [data-gs-category-grid]{grid-template-columns:repeat(min(4,var(--category-count,4)),minmax(0,1fr))}}
+@media(max-width:700px){[data-gs-family] [data-gs-home] [data-gs-section][data-gs-category-layout="circles"] [data-gs-category-grid]{grid-template-columns:repeat(min(2,var(--category-count,2)),minmax(0,1fr))}}
 [data-gs-surface="alternate"] [data-gs-home] section:nth-child(even) [data-gs-section]{background:color-mix(in srgb,var(--site-secondary) 15%,var(--site-bg))}
 [data-gs-surface="panel"] [data-gs-home] [data-gs-section]{border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:var(--gs-radius);margin-block:10px;background:color-mix(in srgb,var(--site-bg) 97%,var(--site-text))}
 [data-gs-surface="contrast"] [data-gs-home] section:nth-child(odd) [data-gs-section]{background:var(--site-primary);color:var(--on-accent)}

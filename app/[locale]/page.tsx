@@ -59,6 +59,7 @@ function normalizeProduct(p: any, index = 0): Product {
   const dealPrice = Number(p.dealPrice || (p.discount ? originalPrice - p.discount : price));
 
   return {
+    ...p,
     id: String(p.itemCode || p.docNo || p.id || `product-${index}`),
     itemCode: String(p.itemCode || p.docNo || p.id || ''),
     barCode: p.barCode || null,
@@ -68,6 +69,8 @@ function normalizeProduct(p: any, index = 0): Product {
     itemNameE: p.itemNameE || p.itemName || '',
     searchA: p.searchA || '',
     searchE: p.searchE || '',
+    brandName: p.brandName || '',
+    categoryName: p.categoryName || '',
     categoryCode: Number(p.categoryCode || p.category || 0),
     subCategoryCode: Number(p.subCategoryCode || p.subCategory || 0),
     originalPrice: originalPrice > 0 ? originalPrice : price,
@@ -218,7 +221,9 @@ async function DynamicCategoryWrapper({
   return (
     <section
       id="categories"
-      style={sectionStyle(section, usePaletteEverywhere)} data-gs-section={section.type === "banner" ? undefined : ""}
+      style={sectionStyle(section, usePaletteEverywhere)}
+      data-gs-section=""
+      data-gs-category-layout={section.settings?.layout || 'circles'}
       aria-label={section.settings?.title || 'Categories'}
     >
       <DynamicCategorySection
@@ -272,7 +277,7 @@ async function DynamicDealsSection({
   const products = rawList.slice(0, limit).map(normalizeProduct);
 
   return (
-    <section style={sectionStyle(section, usePaletteEverywhere)} data-gs-section={section.type === "banner" ? undefined : ""}>
+    <section style={sectionStyle(section, usePaletteEverywhere)} data-gs-section="" data-gs-product-layout={layout}>
       <DynamicProductSection
         cardTemplateId={section.settings?.cardTemplateId}
         title={title}
@@ -305,10 +310,22 @@ async function DynamicBestSellingSection({
     600
   );
 
+  const limit = section.settings?.limit || 4;
   if (Array.isArray(res.data?.data) && res.data.data[0]?.categoryId && res.data.data[0]?.item) {
+    const normalizedCategories = res.data.data.map((cat: any) => ({
+      ...cat,
+      item: Array.isArray(cat.item) ? cat.item.map(normalizeProduct) : [],
+    }));
     return (
-      <section style={sectionStyle(section, usePaletteEverywhere)} data-gs-section={section.type === "banner" ? undefined : ""}>
-        <BestSellingProducts categories={res.data.data} locale={locale} />
+      <section style={sectionStyle(section, usePaletteEverywhere)} data-gs-section="" data-gs-product-layout={layout}>
+        <BestSellingProducts
+          categories={normalizedCategories}
+          locale={locale}
+          title={title}
+          cardTemplateId={section.settings?.cardTemplateId}
+          layout={layout}
+          limit={limit}
+        />
       </section>
     );
   }
@@ -316,11 +333,10 @@ async function DynamicBestSellingSection({
   const rawList = res.data?.data?.item || res.data?.item || res.data?.data || res.data || [];
   if (!Array.isArray(rawList) || rawList.length === 0) return null;
 
-  const limit = section.settings?.limit || 4;
   const products = rawList.slice(0, limit).map(normalizeProduct);
 
   return (
-    <section style={sectionStyle(section, usePaletteEverywhere)} data-gs-section={section.type === "banner" ? undefined : ""}>
+    <section style={sectionStyle(section, usePaletteEverywhere)} data-gs-section="" data-gs-product-layout={layout}>
       <DynamicProductSection
         cardTemplateId={section.settings?.cardTemplateId}
         title={title}
@@ -360,7 +376,7 @@ async function DynamicRecentlyArrivedSection({
   const products = rawList.slice(0, limit).map(normalizeProduct);
 
   return (
-    <section style={sectionStyle(section, usePaletteEverywhere)} data-gs-section={section.type === "banner" ? undefined : ""}>
+    <section style={sectionStyle(section, usePaletteEverywhere)} data-gs-section="" data-gs-product-layout={layout}>
       <DynamicProductSection
         cardTemplateId={section.settings?.cardTemplateId}
         title={title}
@@ -406,7 +422,7 @@ async function DynamicCategoryProductsSection({
   const title = match.categoryName || section.settings?.title;
 
   return (
-    <section style={sectionStyle(section, usePaletteEverywhere)} data-gs-section={section.type === "banner" ? undefined : ""}>
+    <section style={sectionStyle(section, usePaletteEverywhere)} data-gs-section="" data-gs-product-layout={section.settings?.layout || 'grid'}>
       <DynamicProductSection
         cardTemplateId={section.settings?.cardTemplateId}
         title={title}

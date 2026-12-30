@@ -1,8 +1,9 @@
 .centerWrap {
   width: 100%;
-  max-width: 1200px;
+  max-width: var(--gs-container, 1240px);
   margin-inline: auto;
-  padding: 24px;
+  padding-inline: var(--gs-gutter, clamp(16px, 3vw, 44px));
+  padding-block: 22px;
 }
 
 .fullWrap {
@@ -17,17 +18,29 @@
 .bannerSlideFrame {
   position: relative;
   overflow: hidden;
+  border-radius: var(--gs-radius, 0px);
+}
+
+.multiBannerRegion .bannerSlideFrame {
+  border-radius: 0;
 }
 
 .bannerArrows {
   position: absolute;
-  inset: 0;
+  bottom: 20px;
+  inset-inline-end: 20px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 16px;
+  gap: 8px;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
+  color: var(--banner-arrow-color, #ffffff);
+}
+
+.compactArrows {
+  inset: 0;
+  justify-content: space-between;
+  padding: 12px;
 }
 
 .bannerArrow {
@@ -35,20 +48,32 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   padding: 0;
-  border: 0;
+  border: 1px solid currentColor;
   border-radius: 50%;
-  color: var(--banner-arrow-color, #26352f);
-  background: var(--banner-arrow-bg, #ffffff);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  color: var(--banner-arrow-color, #ffffff);
+  background: var(--banner-arrow-bg, rgba(0, 0, 0, 0.28));
+  backdrop-filter: blur(4px);
   cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease;
 }
 
 .bannerArrow:hover:not(:disabled) {
   transform: scale(1.06);
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.slideCounter {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  padding-inline-start: 2px;
+  color: var(--banner-arrow-color, #ffffff);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
 .squareArrow {
@@ -150,27 +175,98 @@
 .splitBanner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  min-height: var(--gs-hero-height, 440px);
   overflow: hidden;
   width: 100%;
 }
 
+.splitMedia {
+  position: relative;
+  min-height: var(--gs-hero-height, 440px);
+  overflow: hidden;
+  background: rgba(128, 128, 128, 0.08);
+}
+
 .plainBanner {
+  position: relative;
   width: 100%;
   overflow: hidden;
 }
 
 .imageLink {
+  position: relative;
   display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.plainWithOverlay .imageLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.14) 55%, transparent 78%);
+  pointer-events: none;
+}
+
+.tileOverlay {
+  position: absolute;
+  inset-inline: 7%;
+  bottom: 8%;
+  z-index: 2;
+  color: #ffffff;
+  display: grid;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.tileOverlay h3 {
+  margin: 0;
+  font-family: var(--gs-heading-font, inherit);
+  font-size: clamp(1rem, 1.9vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.4);
+}
+
+.tileOverlay p {
+  margin: 0;
+  font-size: clamp(12px, 1vw, 14px);
+  line-height: 1.35;
+  opacity: 0.92;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.tileCta {
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.splitMedia .splitBannerImage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  object-fit: var(--region-fit, cover);
+  object-position: var(--region-position, center 18%);
 }
 
 .splitBannerImage {
   display: block;
   width: 100%;
   height: 100%;
-  min-height: 280px;
-  max-height: 560px;
+  min-height: 0;
+  max-height: none;
   object-fit: var(--region-fit, cover);
-  object-position: var(--region-position, center);
+  object-position: var(--region-position, center 18%);
 }
 
 .plainBanner .splitBannerImage {
@@ -179,11 +275,11 @@
   min-height: 0;
   max-height: none;
   object-fit: var(--region-fit, cover);
-  object-position: var(--region-position, center);
+  object-position: var(--region-position, center 18%);
 }
 
 .splitBannerContent {
-  padding: 48px;
+  padding: clamp(28px, 5vw, 68px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -192,32 +288,47 @@
 }
 
 .splitBannerContent h2 {
-  font-size: 36px;
+  font-size: clamp(1.9rem, 3.4vw, 3.2rem);
   font-weight: 700;
-  line-height: 1.25;
-  margin: 0 0 20px;
+  line-height: 1.08;
+  margin: 0 0 16px;
 }
 
 .splitBannerContent p {
-  font-size: 18px;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 420px;
   white-space: pre-wrap;
+  opacity: 0.9;
   margin: 0;
 }
 
 .bannerButton {
-  display: inline-block;
-  background: transparent;
-  color: inherit;
-  border: 1px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--gs-btn-height, 44px);
+  padding: 11px 22px;
+  margin-top: 22px;
+  border-radius: var(--gs-radius, 8px);
+  background: var(--site-primary, #ffffff);
+  color: var(--on-accent, #151515);
+  border: 1px solid transparent;
   text-decoration: none;
-  padding: 12px 24px;
-  margin-top: 16px;
-  transition: opacity 0.15s ease;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
 .bannerButton:hover {
-  opacity: 0.78;
+  opacity: 0.88;
+}
+
+.splitBannerContent[data-dark-copy] [data-gs-action] {
+  background: var(--site-bg, #ffffff);
+  color: var(--site-text, #151515);
+  border-color: var(--site-bg, #ffffff);
 }
 
 .twoColumnBanners {
@@ -283,13 +394,24 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
+.multiBannerRegion .splitMedia {
+  min-height: 0;
+  height: 100%;
+}
+
+.multiBannerRegion .plainBanner .splitBannerImage {
+  height: 100%;
+  width: 100%;
+  aspect-ratio: auto;
+}
+
 .multiBannerRegion .splitBannerImage {
   height: 100%;
   width: 100%;
   min-height: 0;
   max-height: none;
   object-fit: var(--region-fit, cover);
-  object-position: var(--region-position, center);
+  object-position: var(--region-position, center 18%);
 }
 
 .multiBannerRegion .splitBannerContent {
@@ -319,13 +441,30 @@
 
 @media (max-width: 600px) {
   .centerWrap {
-    padding: 12px 16px;
+    padding-block: 12px;
+    padding-inline: var(--gs-gutter, 14px);
   }
 
   .splitBanner,
   .multiBannerRegion .splitBanner,
   .twoColumnBanners {
     grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .splitMedia {
+    min-height: 280px;
+    aspect-ratio: 4 / 3;
+  }
+
+  .bannerArrows {
+    bottom: 12px;
+    inset-inline-end: 12px;
+  }
+
+  .bannerArrow {
+    width: 34px;
+    height: 34px;
   }
 
   .splitBannerContent {

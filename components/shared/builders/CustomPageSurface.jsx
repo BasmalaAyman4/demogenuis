@@ -822,7 +822,7 @@ export default function CustomPageSurface({
 
   const currentNavId = navItems.some((item) => item.id === activeAnchor)
     ? activeAnchor
-    : navItems[0]?.id || '';
+    : (isAllPoliciesMode && policyList.find(policy => policy.code && policy.code === policyContent?.code)?.id) || navItems[0]?.id || '';
 
   const jumpTo = (id) => {
     setActiveAnchor(id);

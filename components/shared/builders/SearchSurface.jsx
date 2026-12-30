@@ -42,6 +42,7 @@ export default function SearchSurface({
   base,
   locale = 'en',
   navbar = {},
+  anchor = 'end',
   device,
   preview = false,
   openingHints,
@@ -496,6 +497,7 @@ export default function SearchSurface({
       data-preview={preview}
       data-layout={layout}
       data-align={t.align}
+      data-anchor={anchor}
       onPointerDown={(e) => {
         if (e.target === e.currentTarget && t.dismiss) close();
       }}
@@ -515,20 +517,24 @@ export default function SearchSurface({
   );
   return (
     <div className={css.root} ref={root} dir={attrs.dir} style={style}>
-      {(embedded && open) || layout === 'inline' ? (
+      {layout === 'inline' ? (
         box
       ) : (
-        <button
-          className={css.trigger}
-          data-field={mode === 'input'}
-          ref={trigger}
-          aria-label={title}
-          aria-expanded={open}
-          onClick={() => setOpen(true)}
-        >
-          <Search size={19} />
-          {mode === 'input' ? (ar ? t.placeholderAr : t.placeholder) : mode === 'icon-label' ? title : null}
-        </button>
+        <>
+          <button
+            className={css.trigger}
+            data-field={mode === 'input'}
+            ref={trigger}
+            aria-label={title}
+            aria-expanded={open}
+            style={layout === 'expandable' && open && !preview ? { visibility: 'hidden' } : undefined}
+            onClick={() => setOpen(true)}
+          >
+            <Search size={19} />
+            {mode === 'input' ? (ar ? t.placeholderAr : t.placeholder) : mode === 'icon-label' ? title : null}
+          </button>
+          {layout === 'expandable' && open && box}
+        </>
       )}
       {!embedded && open && target && createPortal(box, target)}
     </div>

@@ -43,41 +43,54 @@ export function DynamicProductSection({
   };
 
   return (
-    <div className="container mx-auto px-4 py-10">
-      <div className="flex items-center justify-between gap-4 mb-8">
+    <div className="w-full">
+      <div className="flex flex-col items-center gap-2 mb-7 md:flex-row md:items-end md:justify-between" data-gs-section-head="">
         {title ? (
-          <h2 data-gs-section-heading="" dir="auto" className="text-2xl md:text-3xl font-bold flex-1 text-center">
+          <h2 data-gs-section-heading="" dir="auto" className="text-2xl md:text-3xl font-bold flex-1">
             {title}
           </h2>
         ) : (
           <div className="flex-1" />
         )}
 
-        {layout === 'rail' && products.length > 2 && (
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <button
-              type="button"
-              onClick={() => scrollRail(-1)}
-              aria-label="Scroll products left"
-              className="w-9 h-9 rounded-full border border-current/30 flex items-center justify-center hover:bg-black/5 transition-colors"
+        <div className="flex items-center gap-3 flex-shrink-0">
+          {viewMorePath && (
+            <Link
+              href={`/${locale}${viewMorePath}`}
+              className="inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-4 hover:opacity-75 transition-opacity whitespace-nowrap"
             >
-              <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollRail(1)}
-              aria-label="Scroll products right"
-              className="w-9 h-9 rounded-full border border-current/30 flex items-center justify-center hover:bg-black/5 transition-colors"
-            >
-              <ChevronRight className="w-4 h-4 rtl:rotate-180" />
-            </button>
-          </div>
-        )}
+              <span>{isArabic ? 'عرض الكل' : 'View all'}</span>
+              <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+            </Link>
+          )}
+
+          {layout === 'rail' && products.length > 2 && (
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => scrollRail(-1)}
+                aria-label="Scroll products left"
+                className="w-9 h-9 rounded-full border border-current/30 flex items-center justify-center hover:bg-black/5 transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollRail(1)}
+                aria-label="Scroll products right"
+                className="w-9 h-9 rounded-full border border-current/30 flex items-center justify-center hover:bg-black/5 transition-colors"
+              >
+                <ChevronRight className="w-4 h-4 rtl:rotate-180" />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {layout === 'rail' ? (
         <div
           ref={railRef}
+          data-gs-rail=""
           className="flex gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory pb-4 scrollbar-hide"
           style={{ scrollbarWidth: 'none' }}
         >
@@ -97,7 +110,7 @@ export function DynamicProductSection({
           ))}
         </div>
       ) : layout === 'compact' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+        <div data-gs-compact-grid="" className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
           {products.map((product, index) => (
             <ProductCard cardTemplateId={cardTemplateId}
               key={product.id}
@@ -122,18 +135,6 @@ export function DynamicProductSection({
               showSizes={showSizes}
             />
           ))}
-        </div>
-      )}
-
-      {viewMorePath && (
-        <div className="flex justify-center mt-8">
-          <Link
-            href={`/${locale}${viewMorePath}`}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border border-current/25 font-medium text-sm hover:opacity-80 transition-opacity"
-          >
-            <span>{isArabic ? 'عرض المزيد' : 'View More'}</span>
-            <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-          </Link>
         </div>
       )}
     </div>

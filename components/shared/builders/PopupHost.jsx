@@ -4,6 +4,8 @@ import { usePathname } from 'next/navigation';
 import { matchPopupsForContext } from './popupModel.mjs';
 import PopupSurface from './PopupSurface';
 
+const LISTING_PREFIXES = ['/category', '/deals', '/dealOfDay', '/bestseller', '/newarrival', '/wishlist', '/brands'];
+
 function detectPageContext(pathname = '') {
   const clean = pathname.replace(/^\/(ar|en)(?=\/|$)/, '') || '/';
   if (clean === '/') return { pageType: 'Home', customSlug: '' };
@@ -18,6 +20,13 @@ function detectPageContext(pathname = '') {
   }
   if (clean.startsWith('/product/') || clean.startsWith('/items/')) {
     return { pageType: 'Product Details', customSlug: '' };
+  }
+  if (LISTING_PREFIXES.some((prefix) => clean === prefix || clean.startsWith(prefix + '/'))) {
+    return { pageType: 'Product Listing', customSlug: '' };
+  }
+  const single = clean.match(/^\/([a-z0-9-]+)\/?$/i);
+  if (single) {
+    return { pageType: 'Custom Pages', customSlug: single[1].toLowerCase() };
   }
   return { pageType: 'Product Listing', customSlug: '' };
 }

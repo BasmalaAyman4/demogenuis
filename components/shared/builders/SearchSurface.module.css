@@ -2,6 +2,7 @@
   max-width: 100%;
   position: relative;
   min-width: 0;
+  flex-shrink: 0;
 }
 .root .trigger,
 .form button,
@@ -91,26 +92,75 @@
   overflow: visible;
   padding: 0;
   background: none;
+  z-index: 80;
+}
+.layer[data-layout='expandable']:not([data-preview='true']) {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  inset-inline-end: 0;
+  z-index: 80;
+}
+.layer[data-layout='expandable'][data-anchor='start']:not([data-preview='true']) {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
 }
 .layer:is([data-layout='inline'], [data-layout='expandable']) .panel {
-  width: min(78vw, 340px);
-  max-width: 100%;
+  width: min(78vw, 360px);
+  max-width: none;
   padding: 0;
   box-shadow: none;
   overflow: visible;
   position: relative;
 }
+.layer[data-layout='inline']:not([data-preview='true']) .panel {
+  width: clamp(190px, 22vw, 320px);
+}
+.layer[data-layout='expandable']:not([data-preview='true']) .panel {
+  width: min(380px, calc(100vw - 24px));
+  background: var(--paper);
+  border-radius: var(--round);
+  box-shadow: 0 8px 28px #18243520;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.layer[data-preview='true']:is([data-layout='inline'], [data-layout='expandable']) .panel {
+  width: min(100%, 420px);
+  max-width: 100%;
+}
 .layer:is([data-layout='inline'], [data-layout='expandable']) .body {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 8px);
   inset-inline-end: 0;
+  z-index: 80;
   background: var(--paper);
-  width: 100%;
-  max-height: 50vh;
-  overflow: auto;
+  width: min(var(--width, 520px), calc(100vw - 24px));
+  min-width: min(300px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: 70vh;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 14px;
   box-shadow: 0 12px 30px #18243522;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
   border-radius: var(--round);
+}
+.layer[data-anchor='start']:is([data-layout='inline'], [data-layout='expandable']) .body {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
+}
+.layer[data-preview='true']:is([data-layout='inline'], [data-layout='expandable']) .body {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
+  width: min(var(--width, 520px), 100%);
+  min-width: 0;
+  max-width: 100%;
+  max-height: 50vh;
+  z-index: 50;
+}
+@media (max-width: 767px) {
+  .layer[data-layout='inline']:not([data-preview='true']) .panel {
+    width: min(240px, 56vw);
+  }
 }
 .form {
   display: flex;

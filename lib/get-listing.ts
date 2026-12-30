@@ -8,9 +8,9 @@ import {
 } from '@/components/shared/builders/listingModel.mjs';
 
 export async function getBuilderPage(key: string) {
-  const res = await serverApi.get('/api/PageBuilder/' + key, { cache: 'no-store', timeout: 4500 });
+  const res = await serverApi.get('/api/PageBuilder/' + key, { cache: 'no-store', timeout: 4500, ignoreStatuses: [404] });
   const page = res.data?.data ?? res.data;
-  if (!res.success || page?.pageKey?.toLowerCase() !== key.toLowerCase() || page.isPublished === false)
+  if (!res.success || page?.pageKey?.toLowerCase() !== key.toLowerCase() || page.isPublished === false || page.isActive === false || page.isActive === 0)
     return null;
   return { version: cardRevision(page), content: page.content, banners:page.banners };
 }

@@ -1,9 +1,11 @@
 'use client';
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { resolveSearch, searchDestination } from './searchModel.mjs';
 import { createSection } from './cardModel';
 import { SummaryCard, useCardDesign } from './CardLibrary';
+import ThemeSearchPage from './ThemeSearchPage';
+import { useSearchCatalog } from './useSearchCatalog';
 import SearchSurface from './SearchSurface';
 const Context = createContext(null);
 const fallback = createSection();
@@ -25,7 +27,7 @@ function ResultCard({ product, id, mode, locale }) {
     />
   );
 }
-export function StoreSearch({ t, locale, navbar, onSearch, listing = null, results = false, q = '' }) {
+export function StoreSearch({ t, locale, navbar, anchor = 'end', onSearch, listing = null, results = false, q = '' }) {
   const router = useRouter();
   const visit = (path) =>
     router.push(/^https:\/\//i.test(path) || /^\/(en|ar)(\/|$)/.test(path) ? path : '/' + locale + path);
@@ -36,6 +38,7 @@ export function StoreSearch({ t, locale, navbar, onSearch, listing = null, resul
       t={t}
       locale={locale}
       navbar={navbar || {}}
+      anchor={anchor}
       base={process.env.NEXT_PUBLIC_API_URL + '/api'}
       initial={q}
       scenario={results ? 'Results' : ''}
@@ -46,11 +49,25 @@ export function StoreSearch({ t, locale, navbar, onSearch, listing = null, resul
     />
   );
 }
-export function SearchResults({ listing, locale, children }) {
+function StoreThemeSearch({ t, q, locale }) {
+  const router = useRouter();
+  const [query, setQuery] = useState(q);
+  const data = useSearchCatalog({
+    base: process.env.NEXT_PUBLIC_API_URL + '/api', locale, active: true,
+    term: query.trim(), t, results: true, themePage: true,
+  });
+  return <ThemeSearchPage design={t} locale={locale} query={query} onChange={setQuery} data={data}
+    onSubmit={term => router.replace('/' + locale + searchDestination('/search', term, t.id))}
+    renderCard={product => <ResultCard product={product} locale={locale} />} />;
+}
+
+export function SearchResults({ listing, locale, themePage = false, children }) {
   const params = useSearchParams();
   const t = useSearchTemplate(params.get('design'));
+  const q = params.get('q') || '';
+  if (t && themePage) return <StoreThemeSearch key={t.id + ':' + q} t={t} q={q} locale={locale} />;
   return t ? (
-    <StoreSearch t={t} q={params.get('q') || ''} results listing={listing} locale={locale} />
+    <StoreSearch t={t} q={q} results listing={listing} locale={locale} />
   ) : (
     children
   );

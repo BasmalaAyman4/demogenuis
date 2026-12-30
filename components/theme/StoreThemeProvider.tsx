@@ -96,6 +96,7 @@ export function StoreThemeProvider({ appearance, children }: StoreThemeProviderP
     '--site-secondary': palette.secondary,
     '--site-bg': palette.background,
     '--site-text': palette.text,
+    '--site-mist': `color-mix(in srgb, ${palette.secondary} 16%, ${palette.background})`,
     '--on-accent': onAccent,
     backgroundColor: (appearance.usePaletteEverywhere || appearance.styleProfile) ? palette.background : undefined,
     color: (appearance.usePaletteEverywhere || appearance.styleProfile) ? palette.text : undefined,

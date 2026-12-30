@@ -3,7 +3,7 @@ import { serverApi } from '@/lib/server-fetch';
 
 export const dynamic = 'force-dynamic';
 
-type Page = 'home' | 'product' | 'productCard' | 'productListing' | 'search' | 'cart' | 'checkout' | 'account';
+type Page = 'home' | 'product' | 'productCard' | 'productListing' | 'search' | 'cart' | 'checkout' | 'account' | 'popups' | 'customPages';
 type Listener = (version: string | number | null) => void;
 
 // Share upstream checks across open tabs on this server, including when a
@@ -26,11 +26,11 @@ function channel(page: Page) {
     checking = true;
     try {
       const result = await serverApi.get('/api/PageBuilder/' + page, {
-        cache: 'no-store', timeout: 4500,
+        cache: 'no-store', timeout: 4500, ignoreStatuses: [404],
       });
       const payload = result.data?.data ?? result.data;
       version = result.success && payload?.pageKey?.toLowerCase() === page.toLowerCase() && payload.isPublished !== false &&
-        Number.isInteger(payload.versionNo) ? ((page === 'productCard' || page === 'productListing' || page === 'search' || page === 'cart' || page === 'checkout' || page === 'account') ? cardRevision(payload) : payload.versionNo) : null;
+        Number.isInteger(payload.versionNo) ? (page === 'home' || page === 'product' ? payload.versionNo : cardRevision(payload)) : null;
       for (const send of listeners) send(version);
     } finally {
       lastCheck = Date.now();
@@ -60,10 +60,21 @@ function channel(page: Page) {
   };
 }
 
-const channels = { account: channel('account'), cart:channel('cart'), checkout:channel('checkout'), search: channel('search'), productListing: channel('productListing'), home: channel('home'), product: channel('product'), productCard: channel('productCard') };
+const channels: Record<Page, ReturnType<typeof channel>> = {
+  account: channel('account'),
+  cart: channel('cart'),
+  checkout: channel('checkout'),
+  search: channel('search'),
+  productListing: channel('productListing'),
+  home: channel('home'),
+  product: channel('product'),
+  productCard: channel('productCard'),
+  popups: channel('popups'),
+  customPages: channel('customPages'),
+};
 function getChannel(request: Request) {
   const page = new URL(request.url).searchParams.get('page');
-  return page === 'home' || page === 'product' || page === 'productCard' || page === 'productListing' || page === 'search' || page === 'cart' || page === 'checkout' || page === 'account' ? channels[page] : null;
+  return page && Object.prototype.hasOwnProperty.call(channels, page) ? channels[page as Page] : null;
 }
 
 // A dashboard hint can only trigger a fresh read of the public API.

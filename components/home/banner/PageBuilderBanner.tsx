@@ -2,7 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
 import {
   bannersForRegion,
   type BannerLayoutNode,
@@ -25,23 +25,26 @@ function BannerLink({
   href,
   isExternal,
   className,
+  dataGsAction,
   children,
 }: {
   href: string | null;
   isExternal: boolean;
   className?: string;
+  dataGsAction?: boolean;
   children: React.ReactNode;
 }) {
   if (!href) return <>{children}</>;
+  const actionAttr = dataGsAction ? { 'data-gs-action': '' } : {};
   if (isExternal) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+      <a href={href} target="_blank" rel="noopener noreferrer" className={className} {...actionAttr}>
         {children}
       </a>
     );
   }
   return (
-    <Link href={href} className={className}>
+    <Link href={href} className={className} {...actionAttr}>
       {children}
     </Link>
   );
@@ -172,23 +175,35 @@ function LookBanner({
   );
 }
 
+function isDarkHex(hex: string): boolean {
+  const clean = hex.trim().replace(/^#/, '');
+  if (!/^[0-9a-f]{6}$/i.test(clean)) return false;
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 < 0.45;
+}
+
 function BannerVisual({
   item,
   settings,
   locale,
   eager = false,
+  isMultiTile = false,
 }: {
   item: NormalizedBanner;
   settings: PageBuilderSectionSettings;
   locale: string;
   eager?: boolean;
+  isMultiTile?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   if (settings.presentation === 'look' || (item.targetType === 'products' && item.products.length > 0)) {
     return <LookBanner item={item} settings={settings} locale={locale} eager={eager} />;
   }
   const isSplit = settings.presentation === 'split';
-  const defaultCta = locale === 'ar' ? 'تسوق الآن' : 'Shop Now';
+  const isArabic = locale === 'ar';
+  const defaultCta = isArabic ? 'تسوق الآن' : 'Explore collection';
 
   const imgEl =
     item.image && !failed ? (
@@ -203,21 +218,25 @@ function BannerVisual({
       />
     ) : (
       <div className="flex items-center justify-center min-h-[200px] h-full w-full bg-gray-100 text-gray-500 text-sm">
-        {locale === 'ar' ? 'الصورة غير متاحة' : 'Image unavailable'}
+        {isArabic ? 'الصورة غير متاحة' : 'Image unavailable'}
       </div>
     );
 
   if (isSplit) {
+    const copyBg = settings.contentBackground || '#f3eee7';
+    const copyColor = settings.textColor || '#26352f';
+    const darkCopy = isDarkHex(copyBg);
     return (
       <article data-gs-split-banner="" className={styles.splitBanner}>
-        {imgEl}
+        <div className={styles.splitMedia}>{imgEl}</div>
         <div
           className={styles.splitBannerContent}
           data-gs-banner-copy=""
+          data-dark-copy={darkCopy ? '' : undefined}
           dir="auto"
           style={{
-            backgroundColor: settings.contentBackground || '#f3eee7',
-            color: settings.textColor || '#26352f',
+            backgroundColor: copyBg,
+            color: copyColor,
           }}
         >
           {item.title && <h2>{item.title}</h2>}
@@ -227,9 +246,10 @@ function BannerVisual({
               href={item.href}
               isExternal={item.isExternal}
               className={styles.bannerButton}
-              data-gs-action=""
+              dataGsAction
             >
-              {item.buttonLabel || defaultCta}
+              <span>{item.buttonLabel || defaultCta}</span>
+              {isArabic ? <ArrowLeft size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
             </BannerLink>
           )}
         </div>
@@ -237,10 +257,20 @@ function BannerVisual({
     );
   }
 
+  const hasOverlay = isMultiTile && Boolean(item.title || item.description || item.buttonLabel);
+  const tileCta = item.buttonLabel || (isArabic ? 'عرض المجموعة ←' : 'View collection →');
+
   return (
-    <article className={styles.plainBanner}>
+    <article className={`${styles.plainBanner} ${hasOverlay ? styles.plainWithOverlay : ''}`}>
       <BannerLink href={item.href} isExternal={item.isExternal} className={styles.imageLink}>
         {imgEl}
+        {hasOverlay && (
+          <div className={styles.tileOverlay} dir="auto">
+            {item.title && <h3>{item.title}</h3>}
+            {item.description && <p>{item.description}</p>}
+            <span className={styles.tileCta}>{tileCta}</span>
+          </div>
+        )}
       </BannerLink>
     </article>
   );
@@ -268,6 +298,7 @@ function BannerNavigation({
   activeIndex,
   onSelect,
   locale,
+  compact = false,
   children,
 }: {
   settings: PageBuilderSectionSettings;
@@ -275,6 +306,7 @@ function BannerNavigation({
   activeIndex: number;
   onSelect: (index: number) => void;
   locale: string;
+  compact?: boolean;
   children: React.ReactNode;
 }) {
   const touchStartX = useRef<number | null>(null);
@@ -298,9 +330,9 @@ function BannerNavigation({
 
   const sliderVars = {
     '--banner-dot': settings.dotColor || '#cbd5e1',
-    '--banner-active': settings.activeDotColor || '#26352f',
-    '--banner-arrow-bg': settings.arrowBackground || '#ffffff',
-    '--banner-arrow-color': settings.arrowColor || '#26352f',
+    '--banner-active': settings.activeDotColor || 'var(--site-primary, #26352f)',
+    '--banner-arrow-bg': settings.arrowBackground || 'rgba(0, 0, 0, 0.28)',
+    '--banner-arrow-color': settings.arrowColor || '#ffffff',
     '--banner-dot-size': `${settings.dotSize || 10}px`,
   } as React.CSSProperties;
 
@@ -324,7 +356,10 @@ function BannerNavigation({
       <div className={styles.bannerSlideFrame}>
         {children}
         {count > 1 && showArrows && (
-          <div className={styles.bannerArrows} dir="ltr">
+          <div
+            className={`${styles.bannerArrows} ${compact ? styles.compactArrows : ''}`}
+            dir="ltr"
+          >
             <button
               type="button"
               className={`${styles.bannerArrow} ${
@@ -334,7 +369,7 @@ function BannerNavigation({
               disabled={!loop && activeIndex === 0}
               onClick={() => move(-1)}
             >
-              <ChevronLeft size={22} />
+              <ArrowLeft size={15} />
             </button>
             <button
               type="button"
@@ -345,13 +380,18 @@ function BannerNavigation({
               disabled={!loop && activeIndex === count - 1}
               onClick={() => move(1)}
             >
-              <ChevronRight size={22} />
+              <ArrowRight size={15} />
             </button>
+            {!compact && (
+              <span className={styles.slideCounter} aria-live="polite">
+                {String(activeIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+              </span>
+            )}
           </div>
         )}
       </div>
 
-      {count > 1 && showDots && (
+      {count > 1 && showDots && !compact && (
         <div
           className={`${styles.bannerIndicators} ${
             position === 'inside' ? styles.insideIndicators : ''
@@ -382,11 +422,13 @@ function SliderController({
   settings,
   locale,
   eager = false,
+  isMultiTile = false,
 }: {
   items: NormalizedBanner[];
   settings: PageBuilderSectionSettings;
   locale: string;
   eager?: boolean;
+  isMultiTile?: boolean;
 }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const activeIndex = Math.max(0, items.findIndex(({ id }) => id === activeId));
@@ -400,8 +442,16 @@ function SliderController({
       activeIndex={activeIndex}
       onSelect={(index) => setActiveId(items[index].id)}
       locale={locale}
+      compact={isMultiTile}
     >
-      <BannerVisual key={activeItem.image} item={activeItem} settings={settings} locale={locale} eager={eager && activeIndex === 0} />
+      <BannerVisual
+        key={activeItem.image}
+        item={activeItem}
+        settings={settings}
+        locale={locale}
+        eager={eager && activeIndex === 0}
+        isMultiTile={isMultiTile}
+      />
     </BannerNavigation>
   );
 }
@@ -465,7 +515,7 @@ function RegionSlider({
       }
     >
       {slides.length > 0 ? (
-        <SliderController items={slides} settings={config} locale={locale} eager={eager} />
+        <SliderController items={slides} settings={config} locale={locale} eager={eager} isMultiTile />
       ) : (
         <div className={styles.emptyBannerRegion} aria-hidden="true" />
       )}

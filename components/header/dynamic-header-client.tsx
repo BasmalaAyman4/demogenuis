@@ -145,7 +145,7 @@ export function DynamicHeaderClient({
   };
 
   const renderSearchControl = (item: HeaderNavItem) => {
-    if(searchTemplate)return <StoreSearch key={item.id} t={searchTemplate} navbar={navbar} locale={locale} onSearch={(term:string)=>navigateSearch(term,item.link,searchTemplate.id)}/>;
+    if(searchTemplate)return <StoreSearch key={item.id} t={searchTemplate} navbar={navbar} anchor={item.zone === 'left' ? 'start' : 'end'} locale={locale} onSearch={(term:string)=>navigateSearch(term,item.link,searchTemplate.id)}/>;
     const searchStyle = navbar?.searchStyle || 'icon-label';
     const mobileSearch = navbar?.mobileSearch || 'icon';
 
@@ -282,7 +282,7 @@ export function DynamicHeaderClient({
               <>
                 <nav
                   aria-label={isArabic ? 'الأقسام' : 'Categories'}
-                  className="hidden lg:flex items-center gap-1 overflow-x-auto max-w-xl scrollbar-hide"
+                  className="hidden lg:flex items-center gap-1 overflow-x-auto max-w-full scrollbar-hide"
                 >
                   {filteredCategories.map((cat) => (
                     <Link
@@ -438,6 +438,7 @@ export function DynamicHeaderClient({
     return (
       <div
         key="navbar"
+        data-gs-navbar=""
         className={`transition-colors ${isOverlay ? 'border-b border-white/20' : 'border-b'}`}
         style={{
           backgroundColor: navbarBg,
@@ -445,12 +446,12 @@ export function DynamicHeaderClient({
         }}
       >
         <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between h-16 gap-3 relative">
+          <div data-gs-nav-inner="" className="flex items-center justify-between h-16 gap-3 relative">
             <div className="flex items-center gap-2 md:gap-4 justify-start flex-1 min-w-0">
               {leftItems.map(renderItem)}
             </div>
 
-            <div className="flex items-center justify-center gap-2 md:gap-4 flex-shrink-0">
+            <div className="flex items-center justify-center gap-2 md:gap-4 min-w-0 max-w-full">
               {centerItems.map(renderItem)}
             </div>
 

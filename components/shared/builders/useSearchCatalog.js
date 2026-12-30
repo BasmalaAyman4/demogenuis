@@ -35,20 +35,22 @@ async function request(base, path, locale, signal) {
   const raw = await response.json();
   return raw.data ?? raw;
 }
-export function useSearchCatalog({ base, locale, active, term, t, results, preview, simulation }) {
+export function useSearchCatalog({ base, locale, active, term, t, results, preview, simulation, themePage = false }) {
   const [catalog, setCatalog] = useState({});
   const [state, set] = useState({});
   const [next, advance] = useState({});
   const [attempt, retry] = useState(0);
-  const enabled = !simulation && active && term.length >= t.minimum;
+  const searching = term.length >= t.minimum;
+  const enabled = !simulation && active && (searching || themePage);
+  const searchText = searching ? term : '';
   const visible = [...t.Before, ...(results ? t.Results : t.Typing)]
     .filter((row) => row.visible)
     .map((row) => row.type);
   const recentEnabled = !preview && visible.includes('recently viewed');
   const featuredEnabled = visible.some((k) => ['recommended products', 'featured products'].includes(k));
-  const categoriesEnabled = visible.some((k) => k.endsWith('categories'));
-  const size = results ? 60 : Number(t.productLimit);
-  const key = JSON.stringify([base, locale, term, size, attempt, enabled]);
+  const categoriesEnabled = themePage || visible.some((k) => k.endsWith('categories'));
+  const size = results && (!themePage || searching) ? 60 : Number(t.productLimit);
+  const key = JSON.stringify([base, locale, searchText, size, attempt, enabled]);
   useEffect(() => {
     if (!active) return;
     const c = new AbortController();
@@ -88,14 +90,14 @@ export function useSearchCatalog({ base, locale, active, term, t, results, previ
       try {
         const data = await request(
           base,
-          '/ItemTypes/getItems?' + new URLSearchParams({ searchText: term, pageNo: page, pageSize: size }),
+          '/ItemTypes/getItems?' + new URLSearchParams({ searchText, pageNo: page, pageSize: size }),
           locale,
           c.signal,
         );
         if (c.signal.aborted) return;
         const chunk = Array.isArray(data?.item) ? data.item : [];
 
-        const more = results && chunk.length > 0 && page < Number(data?.lastPageNo);
+        const more = results && searching && chunk.length > 0 && page < Number(data?.lastPageNo);
         set((previous) => {
           const prefix =
             previous.page === page ? previous.items.slice(0, previous.offset) : previous.items || [];
@@ -119,7 +121,7 @@ export function useSearchCatalog({ base, locale, active, term, t, results, previ
       clearTimeout(timer);
       c.abort();
     };
-  }, [page, base, locale, term, key, enabled, size, t.delay, results]);
+  }, [page, base, locale, searchText, key, enabled, size, t.delay, results, searching]);
   return {
     ...catalog,
     ...(state.key === key ? state : { loading: enabled }),

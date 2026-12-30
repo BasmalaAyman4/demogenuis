@@ -21,6 +21,19 @@ export function inventory(details) {
 
 export const productDetailsUrl = (base,code) => base+'/HomeV2/getItemById?ItemId='+encodeURIComponent(code);
 
+export async function fetchCardInventory(apiBase, code, signal) {
+  if (!apiBase || !code) return null;
+  const response = await fetch(productDetailsUrl(apiBase, code), {
+    signal,
+    credentials: 'omit',
+    cache: 'no-store',
+  });
+  if (!response.ok) return null;
+  const body = await response.json();
+  const data = body?.data ?? body;
+  return String(data?.itemCode) === String(code) ? inventory(data) : null;
+}
+
 // Only request details for cards near the viewport. Never send dashboard credentials.
 export default function useCardInventory(ref,apiBase,code){
   const [result,setResult]=useState(null);
@@ -31,16 +44,13 @@ export default function useCardInventory(ref,apiBase,code){
     const observer=new IntersectionObserver(entries=>{
       if(!entries.some(e=>e.isIntersecting))return;
       observer.disconnect();
-      fetch(url,{signal:controller.signal,credentials:'omit',cache:'no-store'})
-        .then(r=>r.ok?r.json():null)
-        .then(body=>{
-          const data=body?.data ?? body;
-          const value=String(data?.itemCode)===String(code)?inventory(data):null;
-          if(!controller.signal.aborted)setResult({url,value});
+      fetchCardInventory(apiBase, code, controller.signal)
+        .then(value => {
+          if(!controller.signal.aborted) setResult({url,value});
         }).catch(()=>{if(!controller.signal.aborted)setResult({url,value:null})});
     },{rootMargin:'300px'});
     observer.observe(ref.current);
     return ()=>{observer.disconnect();controller.abort()};
-  },[url,code,ref]);
+  },[url,apiBase,code,ref]);
   return {details:url && result?.url===url?result.value:null,loading:!!url && result?.url!==url};
 }

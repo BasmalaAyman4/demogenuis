@@ -6,7 +6,7 @@ import { QuantityStepper } from './QuantityStepper';
 import { areas, defaults, behavior } from './cardModel';
 import AvailabilityPreview from './AvailabilityPreview';
 import { availabilityControls, availabilityLayouts } from './availabilityModel';
-import useCardInventory from './useCardInventory';
+import useCardInventory, { fetchCardInventory } from './useCardInventory';
 import { useStoreSettings } from './StoreSettingsContext';
 import css from './Card.module.css';
 
@@ -34,8 +34,14 @@ export default function Card({template, product:p, apiBase='', listingLayout, mo
   const image = visible.find(b=>b.type==='product_image')?.settings;
   const root=useRef(null);
   const needsStock=visible.some(b=>['stock','quantity'].includes(b.type));
-  const {details,loading}=useCardInventory(root,needsStock?apiBase:null,p.itemCode);
+  const colorBlockSettings = visible.find(b=>b.type==='color_selector')?.settings;
   const initialColors=Array.isArray(p.colors)?p.colors.filter(Boolean):[];
+  // Homepage feeds can omit variants even when the template displays swatches.
+  const needsColors=Boolean(colorBlockSettings) && initialColors.length===0;
+  const {details:viewportDetails,loading}=useCardInventory(root,needsStock || needsColors ? apiBase : null,p.itemCode);
+  const [lazyDetails,setLazyDetails]=useState(null);
+  const [loadingOptions,setLoadingOptions]=useState(false);
+  const details=lazyDetails ?? viewportDetails;
   const colors = (details?.colors ?? initialColors).map(c=>({
     ...(details && initialColors.find(o=>(o.itemColor ?? o.id)===c.itemColor)),
     ...c,id:c.itemColor ?? c.id,name:c.colorName || c.name, image:c.images?.[0] || c.image,
@@ -74,7 +80,7 @@ export default function Card({template, product:p, apiBase='', listingLayout, mo
   const stock=rawStock!=null && String(rawStock).trim() && Number.isFinite(Number(rawStock))
     ? Math.max(0,Number(rawStock)) : undefined;
   const quantity=Math.max(1,Math.min(qty ?? mode.quantity,stock??99));
-  const checking=loading && (stock==null || stock===0);
+  const checking=loading && !details && (needsColors || stock==null || stock===0);
   const sold=!checking && stock===0;
   const unavailable=checking || sold || (colors.length>0 && colors.every(c=>c.unavailable)) || (sizes.length>0 && sizes.every(s=>s.unavailable));
   const needsSize=sizes.length>0 && (!size || size.unavailable);
@@ -84,17 +90,57 @@ export default function Card({template, product:p, apiBase='', listingLayout, mo
   const selectColor=id=>{setColor(id);setFrame(0);setSize(undefined);setQty(null)};
   const selectSize=id=>{setSize(id);setQty(null)};
   const stepper=<QuantityStepper value={sold?0:quantity} stock={stock??99} onChange={setQty}/>;
+  const showPurchaseColor = !colorBlockSettings && colors.length > 0;
+  const sizeBlockSettings = visible.find(b=>b.type==='size_selector')?.settings;
   const options=<>
-    <Choices name={tx('Color','اللون')} settings={{layout:'circles'}} options={colors} selected={color?.id} change={selectColor}/>
-    <Choices name={tx('Size','المقاس')} settings={{layout:'buttons'}} options={sizes} selected={sizeId} change={selectSize}/>
+    {showPurchaseColor && <Choices name={tx('Color','اللون')} settings={{layout:globalVariants.cardColor ? globalVariants.colorLayout : 'circles'}} options={colors} selected={color?.id} change={selectColor}/>}
+    <Choices name={tx('Size','المقاس')} settings={{...sizeBlockSettings, layout:globalVariants.cardSize ? globalVariants.sizeLayout : (sizeBlockSettings?.layout || 'buttons')}} options={sizes} selected={sizeId} change={selectSize}/>
   </>;
   async function purchase(buy=false,confirm=false) {
-    if(unavailable || actions?.busy) return;
+    if(unavailable || loadingOptions || actions?.busy) return;
     if((!confirm && mode.add==='select_options') || (mode.selection!=='full_selection' && (sizes.length||colors.length))) return view();
     if(!confirm) setPendingBuy(buy);
     if(!confirm && mode.add==='quick_add_popup') return setPopup('add');
-    if(needsSize){
-      if(confirm) return setMessage(tx('Choose a size','اختاري المقاس'));
+    if(!confirm && !colors.length && !details && apiBase && p.itemCode) {
+      setLoadingOptions(true);
+      try {
+        const fetched = await fetchCardInventory(apiBase, p.itemCode);
+        if (fetched?.colors?.length) {
+          setLazyDetails(fetched);
+          const firstAvailable = fetched.colors.find(c => c.quantity !== 0) || fetched.colors[0];
+          const fetchedSizes = firstAvailable?.sizesCode || [];
+          const hasSizes = fetchedSizes.length > 0;
+          if (hasSizes || !colorBlockSettings) {
+            if (mode.add === 'inline_quick_add' && !buy) setInline(true);
+            else setPopup('add');
+            return;
+          }
+          if (firstAvailable && actions) {
+            const singleSize = fetchedSizes[0];
+            const ok = await actions.add({
+              color: firstAvailable.itemColor,
+              colorName: firstAvailable.colorName,
+              size: singleSize?.id,
+              sizeName: singleSize?.name,
+              productPic: firstAvailable.images?.[0] || p.mainPic,
+              quantity,
+              price: Number(singleSize?.price ?? firstAvailable.price ?? price),
+              element: mediaRef.current,
+              buy,
+              after: mode.after,
+            });
+            if (ok) { setInline(false); setPopup(mode.after === 'confirmation' && !buy ? 'confirmed' : ''); setQty(null); }
+            return;
+          }
+        }
+      } catch {
+        return view();
+      } finally {
+        setLoadingOptions(false);
+      }
+    }
+    if(confirm && needsSize) return setMessage(tx('Choose a size','اختاري المقاس'));
+    if(!confirm && (needsSize || (showPurchaseColor && !inline))){
       if(mode.add==='inline_quick_add' && !buy) return setInline(true);
       return setPopup('add');
     }
@@ -103,11 +149,11 @@ export default function Card({template, product:p, apiBase='', listingLayout, mo
       else setMessage('Preview · '+(buy?'Checkout':mode.after==='cart_page'?'Cart':addLabel)+' × '+quantity);
       return;
     }
-    const ok=await actions.add({color:color?.id,size:sizeId,quantity,price,element:mediaRef.current,buy,after:mode.after});
+    const ok=await actions.add({color:color?.id,colorName:color?.name,size:sizeId,sizeName:size?.name,productPic:color?.image||p.mainPic,quantity,price,element:mediaRef.current,buy,after:mode.after});
     if(ok){setInline(false);setPopup(mode.after==='confirmation' && !buy?'confirmed':'');setQty(null)}
   }
   const button=(label,click,disabled=false)=><button type="button" data-gs-action="" className={css.primary} onClick={click} disabled={disabled}>{label}</button>;
-  const addButton=sold && mode.unavailable==='notify_me' && !actions ? button('Notify me',()=>setMessage('Preview · Notify me')) : button(checking?tx('Checking stock…','جاري التحقق من المخزون…'):sold?soldLabel:addLabel,()=>purchase(),unavailable||actions?.busy);
+  const addButton=sold && mode.unavailable==='notify_me' && !actions ? button('Notify me',()=>setMessage('Preview · Notify me')) : button(checking||loadingOptions?tx('Checking stock…','جاري التحقق من المخزون…'):sold?soldLabel:addLabel,()=>purchase(),unavailable||loadingOptions||actions?.busy);
   const nav=images.length>1 && <div className={css.nav}>
     <button type="button" aria-label="Previous" onClick={()=>next(-1)}><ChevronLeft size={16}/></button>
     <button type="button" aria-label="Next" onClick={()=>next(1)}><ChevronRight size={16}/></button>
@@ -150,7 +196,7 @@ export default function Card({template, product:p, apiBase='', listingLayout, mo
         onClick={()=>actions?actions.toggle():setFavorite(!favorite)}><Heart size={18} fill={(actions?.favorite??favorite)?'currentColor':'none'}/></button>;
       case 'add_to_cart':
         if(sold && mode.unavailable==='hide') return null;
-        return <>{inline && needsSize && options}
+        return <>{block===cart && inline && options}
           {block===cart && (counter || favoriteButton) ? <div className={css.cartRow}>
             {counter && render(counter)}
             {addButton}

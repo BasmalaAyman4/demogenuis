@@ -648,41 +648,29 @@ export function validate(design) {
   return '';
 }
 
-/**
- * Extracts published (or draft) custom pages for Footer Picker & Storefront routing.
- * Accepts either a raw /PageBuilder/customPages API payload or a normalized design object.
- */
-export function publishedCustomPages(raw) {
-  if (!raw) return [];
+// Published documents must contain real pages before editor defaults are applied.
+export function publishedPageDesigns(raw) {
   try {
-    const content = raw?.data?.content ?? raw?.content ?? raw;
-    const design = normalizeDesignContent(content);
-    return (design.sections || [])
-      .filter((p) => p.visible && p.slug && /^[a-z0-9-]+$/.test(p.slug))
-      .map((p) => ({
-        id: p.id,
-        slug: p.slug,
-        name: p.name || p.title || p.slug,
-        title: p.title || p.name || p.slug,
-        titleAr: p.titleAr || p.title || p.name || p.slug,
-        pageType: p.pageType || 'Blank Page',
-        visible: p.visible !== false,
-      }));
+    const doc = raw?.data ?? raw;
+    if (!doc || doc.isPublished === false || doc.isActive === false || doc.isActive === 0) return [];
+    const content = doc.content ?? doc;
+    const design = typeof content === 'string' ? JSON.parse(content) : content;
+    if (!Array.isArray(design?.sections)) return [];
+    return design.sections.filter(page => page?.visible !== false && typeof page?.slug === 'string' &&
+      /^[a-z0-9-]+$/.test(page.slug) && Array.isArray(page.sections)).map(page => normalizePage(page, 0));
   } catch {
     return [];
   }
 }
 
+export function publishedCustomPages(raw) {
+  return publishedPageDesigns(raw).map(({id, slug, name, title, titleAr, pageType, visible}) => ({
+    id, slug, name, title: title || name, titleAr: titleAr || title || name, pageType, visible,
+  }));
+}
+
 export function findPublishedCustomPage(raw, slug) {
-  if (!raw || !slug) return null;
-  try {
-    const content = raw?.data?.content ?? raw?.content ?? raw;
-    const design = normalizeDesignContent(content);
-    const clean = slugify(slug);
-    return design.sections.find((p) => p.visible && p.slug === clean) || null;
-  } catch {
-    return null;
-  }
+  return publishedPageDesigns(raw).find(page => page.slug === slug) || null;
 }
 
 export function pageRoute(slug) {

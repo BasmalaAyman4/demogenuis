@@ -14,6 +14,7 @@ interface ServerFetchOptions {
     tags?: string[];
     includeAuth?: boolean;
     timeout?: number;
+    ignoreStatuses?: number[];
 }
 
 interface ApiResponse {
@@ -40,6 +41,7 @@ export async function serverFetch(endpoint: string, options: ServerFetchOptions 
         tags = [],
         includeAuth = true,
         timeout = API_CONFIG.TIMEOUT,
+        ignoreStatuses = [],
     } = options;
 
     // Clean endpoint (avoid double slashes)
@@ -98,7 +100,15 @@ export async function serverFetch(endpoint: string, options: ServerFetchOptions 
             status: error?.status,
         };
 
-        // Log differently based on severity
+        // Log differently based on severity (skip expected statuses like optional 404 lookups)
+        if (ignoreStatuses.includes(error?.status)) {
+            return {
+                success: false,
+                status: error.status,
+                error: error?.message,
+                data: error?.data,
+            };
+        }
         if (error?.status >= 500) {
             logError(`Server error [${method} ${cleanEndpoint}]`, error, errorContext);
         } else if (process.env.NODE_ENV === 'development') {

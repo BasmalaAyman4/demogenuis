@@ -66,10 +66,10 @@ export async function handleResponse(response: Response): Promise<ApiResponse> {
                 errorMessage = ERROR_MESSAGES.ar.UNAUTHORIZED;
                 break;
             case 403:
-                errorMessage = ERROR_MESSAGES.ar.FORBIDDEN;
+                errorMessage = errorData.detail || errorData.message || 'غير مسموح بالوصول';
                 break;
             case 404:
-                errorMessage = ERROR_MESSAGES.ar.NOT_FOUND;
+                errorMessage = errorData.detail || errorData.message || 'لم يتم العثور على بيانات';
                 break;
             case 405:
                 errorMessage = 'الطريقة المستخدمة غير مسموح بها (Method Not Allowed)';
@@ -78,7 +78,7 @@ export async function handleResponse(response: Response): Promise<ApiResponse> {
                 errorMessage = ERROR_MESSAGES.ar.TIMEOUT;
                 break;
             case 422:
-                errorMessage = errorData.detail || ERROR_MESSAGES.ar.VALIDATION_ERROR;
+                errorMessage = errorData.detail || errorData.message || 'بيانات غير صالحة';
                 break;
             case 429:
                 errorMessage = 'طلبات كثيرة جداً. يرجى المحاولة لاحقاً';
